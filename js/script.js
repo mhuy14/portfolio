@@ -439,7 +439,7 @@
       if (!slot) return;
       const iframe = document.createElement('iframe');
       iframe.title = btn.dataset.embedTitle || '3D model';
-      iframe.src = btn.dataset.embedSrc;
+      iframe.src = `${btn.dataset.embedSrc}?autostart=1`;   // the visitor already pressed play here
       iframe.allow = 'autoplay; fullscreen; xr-spatial-tracking';
       iframe.setAttribute('allowfullscreen', '');
       slot.innerHTML = '';

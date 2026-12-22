@@ -58,10 +58,12 @@
   window.addEventListener('resize', onScrollOrResize, { passive: true });
 
   // Show a revealed element, then drop the reveal classes so its own hover effects work again
-  const settle = (el) => {
+  // Items that arrive together follow each other in order, whatever the number of columns
+  const settle = (el, i = 0) => {
+    el.style.setProperty('--delay', `${Math.min(i * 75, 375)}ms`);
     el.classList.add('is-in');
     clearTimeout(el.settleTimer);
-    el.settleTimer = setTimeout(() => el.classList.remove('reveal', 'reveal-img', 'reveal-card', 'is-in', 'from-top'), 1500);
+    el.settleTimer = setTimeout(() => el.classList.remove('reveal', 'reveal-img', 'reveal-card', 'is-in', 'from-top'), 1900);
   };
 
   // --- Toast helper ---
@@ -432,6 +434,55 @@
     }
   });
 
+  // --- 06 From sketch to 3D: the next step wipes across the one before ---
+  const proc = document.getElementById('proc');
+  if (proc) {
+    const stage = document.getElementById('proc-stage');
+    const who = [...proc.querySelectorAll('[data-who]')];
+    const steps = [...proc.querySelectorAll('[data-step]')];
+    const press = (list, on) => list.forEach((b) => b.setAttribute('aria-pressed', String(b === on)));
+    const pressed = (list) => list.find((b) => b.getAttribute('aria-pressed') === 'true');
+    const file = (person, step) => `images/proc-${person.dataset.who}-${step.dataset.step}.webp`;
+    let turn = 0;
+    const show = async (back) => {
+      const person = pressed(who), step = pressed(steps), mine = ++turn;
+      const img = new Image(1600, 900);
+      img.src = file(person, step);
+      img.alt = `${person.textContent}, ${step.querySelector('b').textContent}`;
+      try { await img.decode(); } catch (_) {}
+      if (mine !== turn) return;      // a newer click came first
+      const clear = () => [...stage.children].forEach((el) => { if (el !== img) el.remove(); });
+      stage.append(img);
+      if (reduce || !img.animate) { clear(); return; }
+      img.animate(
+        [{ clipPath: back ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+        { duration: 700, easing: 'cubic-bezier(.16, 1, .3, 1)' }
+      ).finished.then(() => { if (mine === turn) clear(); }, () => {});
+    };
+    const preload = () => steps.forEach((s) => { new Image().src = file(pressed(who), s); });
+    who.forEach((btn) => btn.addEventListener('click', () => {
+      if (btn === pressed(who)) return;
+      press(who, btn);
+      who.forEach((b) => b.classList.toggle('is-active', b === btn));
+      show(false);
+      preload();
+    }));
+    steps.forEach((btn, i) => btn.addEventListener('click', () => {
+      const from = steps.indexOf(pressed(steps));
+      if (i === from) return;
+      press(steps, btn);
+      show(i < from);
+    }));
+    stage.addEventListener('click', () => enlarge(stage.lastElementChild));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries, obs) => {
+        if (!entries.some((en) => en.isIntersecting)) return;
+        obs.disconnect();
+        preload();
+      }, { rootMargin: '200px 0px' }).observe(stage);
+    }
+  }
+
   // --- Click-to-load Sketchfab embeds ---
   document.querySelectorAll('[data-embed-src]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -484,7 +535,9 @@
   if (animate) {
     document.documentElement.classList.add('js-anim');
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => { if (entry.isIntersecting) settle(entry.target); });
+      const arriving = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target);
+      if (arriving.length && arriving.every((el) => el.classList.contains('from-top'))) arriving.reverse();
+      arriving.forEach(settle);
     }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
     // Out of sight: get ready to come in again, from the side the visitor will return from
     const rearm = new IntersectionObserver((entries) => {
@@ -498,19 +551,13 @@
       });
     });
 
-    document.querySelectorAll('.skills, .model-grid, .poster-grid, .project-media').forEach((group) => {
-      [...group.children].forEach((el, i) => {
-        el.style.setProperty('--delay', `${Math.min((i % 4) * 75, 280)}ms`);
-      });
-    });
-
     const add = (sel, cls) => document.querySelectorAll(sel).forEach((el) => {
       el.classList.add(cls);
       el.dataset.reveal = cls;
       io.observe(el);
       rearm.observe(el);
     });
-    add('.env-item', 'reveal');
+    add('.env-item, .proc-steps > button', 'reveal');
     add('.project-media > button, .poster-grid > button', 'reveal-img');
     add('.model, .skills > div', 'reveal-card');
   }
@@ -523,11 +570,11 @@
       el.innerHTML = words.map((w, i) => `<span class="tw"><span style="--w:${i}">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span></span>`).join(' ');
       el.classList.add('tx-title');
     };
-    const titles = document.querySelectorAll('.section-head h2, .project-text h3, .env-item h4, .skills h3');
+    const titles = document.querySelectorAll('.section-head h2, .project-text h3, .env-item h4, .proc h4, .skills h3');
     const lines = document.querySelectorAll([
       '.section-head .link', '.about h2', '.about .lead', '.stat-row > div', '.about .sub', '.timeline li', '.awards li',
       '.project-text > p', '.project-text > .case > dt', '.project-text > .case > dd', '.poster-info', '.project-text .env-nav', '.clip-card',
-      '.skills .what', '.skills .tools', '.skills-ai li', '.contact > .label', '.contact-row', '.contact-links'
+      '.proc > p', '.proc-who', '.proc-stage', '.skills .what', '.skills .tools', '.skills-ai li', '.contact > .label', '.contact-row', '.contact-links'
     ].join(','));
     titles.forEach(splitTitle);
     // A language change replaces the words, so split the titles again
@@ -547,9 +594,11 @@
     const textObs = new IntersectionObserver((entries) => {
       const arriving = entries.filter((en) => en.isIntersecting && (en.target.matches('.tx, .tx-title')) && !en.target.classList.contains('is-in'));
       if (goingUp) arriving.reverse();   // the line nearest the edge comes first
+      let inProc = 0;
       arriving.forEach(({ target: el }, i) => {
         // Lines follow each other, but a big batch (fast scroll) never waits longer than 300 ms
-        const wait = Math.min(i * 60, 300);
+        // The sketch-to-3D block keeps its own count: title, text, names, picture
+        const wait = el.closest('.proc') ? Math.min(inProc++ * 110, 440) : Math.min(i * 60, 300);
         el.style.setProperty('--tx-delay', `${wait}ms`);
         el.classList.add('is-in');
         // Hand the element back to its normal styles afterwards
@@ -578,18 +627,20 @@
     const pill = document.querySelector('.cursor-pill');
     if (pill) {
       let mx = -100, my = -100, cx = -100, cy = -100;
-      let active = false;
+      let active = false, following = false;
+      // Runs only until the label has caught up with the pointer
       const tick = () => {
         cx += (mx - cx) * 0.22;
         cy += (my - cy) * 0.22;
         pill.style.transform = `translate3d(${(cx + 16).toFixed(1)}px, ${(cy + 16).toFixed(1)}px, 0)`;
-        requestAnimationFrame(tick);
+        following = Math.abs(mx - cx) > 0.1 || Math.abs(my - cy) > 0.1;
+        if (following) requestAnimationFrame(tick);
       };
-      requestAnimationFrame(tick);
 
       document.addEventListener('pointermove', (e) => {
         mx = e.clientX;
         my = e.clientY;
+        if (!following) { following = true; requestAnimationFrame(tick); }
         if (!active) { active = true; pill.classList.add('is-visible'); }
         const hit = e.target.closest('[data-cursor]');
         const label = hit ? hit.dataset.cursor : '';
@@ -709,244 +760,6 @@
       requestAnimationFrame(step);
     }, { threshold: 0.45 });
     statObs.observe(statRow);
-  }
-
-  // --- 06 Character cube with gravity: lift, throw, bounce, settle on a face ---
-  const cubeScene = document.getElementById('ttg-cube-scene');
-  const cube = document.getElementById('ttg-cube');
-  if (cubeScene && cube) {
-    const pills = [...document.querySelectorAll('.ttg-pill')];
-    const shadow = cubeScene.querySelector('.ttg-shadow');
-    const world = document.getElementById('ttg-world');
-    const RAD = Math.PI / 180, TILT = -11, CAM = TILT * RAD;
-    const GRAVITY = 2600, BOUNCE = 0.46;
-
-    // Quaternions [x, y, z, w]
-    const about = (x, y, z, a) => { const s = Math.sin(a / 2); return [x * s, y * s, z * s, Math.cos(a / 2)]; };
-    const mul = (a, b) => [
-      a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
-      a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
-      a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
-      a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]
-    ];
-    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
-    const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
-    const toward = (a, b, t) => { const s = dot(a, b) < 0 ? -1 : 1; return norm(a.map((v, i) => v + (b[i] * s - v) * t)); };
-    const matrix = ([x, y, z, w]) => [
-      [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-      [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]
-    ];
-
-    // Six resting poses: flat on the floor, character i upright and facing the viewer
-    const poses = [
-      about(0, 1, 0, 0), about(0, 1, 0, -90 * RAD), about(0, 1, 0, 180 * RAD), about(0, 1, 0, 90 * RAD),
-      about(1, 0, 0, -90 * RAD), about(1, 0, 0, 90 * RAD)
-    ];
-    const normals = [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0], [0, -1, 0], [0, 1, 0]];
-
-    let size = 240, wall = 200, ceiling = -200;
-    let q = poses[0], x = 0, y = 0;          // y = 0: resting on the floor, negative: in the air
-    let vx = 0, vy = 0, spin = [0, 0, 0];    // px/s and rad/s
-    let promised = null;                     // face asked for by a name button
-    let goal = 0, dragging = false, moved = false, awake = false, last = 0, bounces = 0, activeFace = 0, entered = true;
-    let sx = 0, sy = 0, px = 0, py = 0, pt = 0;
-    // Camera: trails the cube, swings round it, tips up and pulls back when it flies
-    const cam = { x: 0, y: 0, yaw: 0, tilt: TILT, back: 0 };
-    const moveCamera = (dt) => {
-      if (reduce) return true;      // the camera stays put
-      const high = Math.min(1.2, Math.max(0, -y) / size), side = wall ? x / wall : 0;
-      const want = {
-        x: x * 0.7, y: y * 0.5, yaw: side * -20, tilt: TILT + high * 9,
-        back: high * 130 + Math.min(110, Math.hypot(vx, vy) * 0.07)
-      };
-      let off = 0;
-      for (const k in cam) {
-        const d = want[k] - cam[k];
-        cam[k] += d * (1 - Math.exp(-5.5 * dt));
-        off = Math.max(off, Math.abs(d));
-      }
-      return off < 0.15;
-    };
-
-    const measureCube = () => {
-      size = cube.offsetWidth || 240;
-      wall = Math.max(0, cubeScene.clientWidth / 2 - size * 0.86);
-      ceiling = -size * 0.62;
-    };
-    // How much higher the centre sits when the cube stands on an edge or a corner
-    const standing = (m) => ((Math.abs(m[1][0]) + Math.abs(m[1][1]) + Math.abs(m[1][2])) - 1) * size / 2;
-
-    const draw = () => {
-      const m = matrix(q);
-      cube.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) matrix3d(${[
-        m[0][0], m[1][0], m[2][0], 0, m[0][1], m[1][1], m[2][1], 0, m[0][2], m[1][2], m[2][2], 0, 0, 0, 0, 1
-      ].map((v) => v.toFixed(5)).join(',')})`;
-      if (world) world.style.transform = `translate3d(0, 0, ${(-cam.back).toFixed(1)}px) rotateX(${cam.tilt.toFixed(2)}deg) rotateY(${cam.yaw.toFixed(2)}deg) translate3d(${(-cam.x).toFixed(1)}px, ${(-cam.y).toFixed(1)}px, 0)`;
-      if (shadow) {
-        const up = Math.min(1, -y / size);
-        shadow.style.transform = `translate3d(${x.toFixed(1)}px, ${size / 2 - 1}px, 0) rotateX(90deg) scale(${(1 - up * 0.35).toFixed(3)})`;
-        shadow.style.opacity = (1 - up * 0.65).toFixed(3);
-      }
-      // The name that lights up is the face looking at the viewer
-      let front = 0, best = -2;
-      normals.forEach((n, i) => {
-        const ny = m[1][0] * n[0] + m[1][1] * n[1] + m[1][2] * n[2];
-        const nz = m[2][0] * n[0] + m[2][1] * n[1] + m[2][2] * n[2];
-        const z = ny * Math.sin(CAM) + nz * Math.cos(CAM);
-        if (z > best) { best = z; front = i; }
-      });
-      if (promised !== null) front = promised;
-      if (front !== activeFace) setActivePill(front);
-    };
-    function setActivePill(idx) {
-      activeFace = idx;
-      pills.forEach((p, i) => {
-        p.classList.toggle('is-active', i === idx);
-        p.setAttribute('aria-pressed', String(i === idx));
-      });
-    }
-    const nearest = () => poses.reduce((b, p, i) => (Math.abs(dot(p, q)) > Math.abs(dot(poses[b], q)) ? i : b), 0);
-
-    const step = (dt) => {
-      vy += GRAVITY * dt;
-      x += vx * dt;
-      y += vy * dt;
-      if (Math.abs(x) > wall) { x = Math.sign(x) * wall; vx *= -0.5; spin[1] *= -0.6; }
-      const top = -size * 0.95;
-      if (entered && y < top && vy < 0) { y = top; vy *= -0.25; }   // stays inside the frame
-      const w = Math.hypot(...spin);
-      if (w > 0.01) q = norm(mul(about(spin[0] / w, spin[1] / w, spin[2] / w, w * dt), q));
-      const floor = -standing(matrix(q));
-      const grounded = y >= floor;
-      if (grounded) {
-        y = floor;
-        entered = true;
-        if (vy > 150) {
-          vy *= -BOUNCE;
-          bounces += 1;
-          spin = spin.map((s) => s * 0.62);
-          spin[2] += vx / size * 0.5;      // the floor turns sliding into rolling
-          vx *= 0.72;
-        } else if (vy >= 0) {
-          vy = 0;
-          vx *= Math.exp(-7 * dt);
-        }
-        // A free throw settles on whatever is closest; a named one tumbles, then keeps its promise
-        if (goal === null && (vy === 0 || bounces >= (promised === null ? 2 : 1))) goal = promised === null ? nearest() : promised;
-      }
-      if (goal !== null) {
-        const f = Math.exp(-9 * dt);
-        spin = spin.map((s) => s * f);
-        q = toward(q, poses[goal], 1 - Math.exp(-(grounded ? 13 : 7) * dt));
-        if (grounded) x *= Math.exp(-3 * dt);   // slides back to the middle
-      }
-      return grounded && vy === 0 && goal !== null && Math.abs(dot(q, poses[goal])) > 0.99999 && Math.abs(vx) < 4 && Math.abs(x) < 0.5;
-    };
-
-    // The loop only runs while something moves
-    const loop = (now) => {
-      if (!awake) return;
-      let dt = Math.min(0.04, (now - last) / 1000);
-      const frame = dt;
-      last = now;
-      let still = false;
-      while (dt > 0 && !dragging) { const d = Math.min(dt, 1 / 120); still = step(d); dt -= d; }
-      const framed = moveCamera(frame);
-      if (still) { q = poses[goal]; x = y = vx = vy = 0; spin = [0, 0, 0]; if (framed) awake = false; }
-      draw();
-      if (awake) requestAnimationFrame(loop);
-    };
-    const wake = () => {
-      if (awake) return;
-      awake = true;
-      last = performance.now();
-      requestAnimationFrame(loop);
-    };
-
-    // Browsers can miss clicks on faces turned in 3D, so test the distance to the cube instead
-    const onCube = (e) => {
-      const r = cube.getBoundingClientRect();
-      return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < size * 0.78;
-    };
-    cubeScene.addEventListener('pointermove', (e) => cubeScene.classList.toggle('is-over', onCube(e)), { passive: true });
-    cubeScene.addEventListener('pointerdown', (e) => {
-      if (e.button || !onCube(e)) return;
-      dragging = true; moved = false; promised = null;
-      sx = px = e.clientX; sy = py = e.clientY; pt = performance.now();
-      vx = vy = 0; spin = [0, 0, 0];
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const now = performance.now(), dt = Math.max(0.008, (now - pt) / 1000);
-      const dx = e.clientX - px, dy = e.clientY - py;
-      if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) <= 6) return;
-      if (!moved) { moved = true; goal = null; cubeScene.classList.add('is-dragging'); wake(); }
-      px = e.clientX; py = e.clientY; pt = now;
-      q = norm(mul(mul(about(0, 1, 0, dx * 0.45 * RAD), about(1, 0, 0, -dy * 0.3 * RAD)), q));
-      x = Math.max(-wall, Math.min(wall, x + dx * 0.6));
-      y = Math.max(ceiling, Math.min(-standing(matrix(q)), y + dy));
-      const mix = 0.5, cap = (v, l) => Math.max(-l, Math.min(l, v));
-      vx += (cap(dx / dt * 0.6, 1100) - vx) * mix;
-      vy += (cap(dy / dt, 1100) - vy) * mix;
-      spin = [cap(-vy * 0.006, 8), cap(vx * 0.012, 10), 0];
-      draw();
-    }, { passive: true });
-    const letGo = () => {
-      if (!dragging) return;
-      dragging = false;
-      cubeScene.classList.remove('is-dragging');
-      // Held still before letting go: it just drops, no throw
-      if (performance.now() - pt > 80) { vx = vy = 0; spin = [0, 0, 0]; }
-      bounces = 0;
-      wake();
-    };
-    window.addEventListener('pointerup', letGo);
-    window.addEventListener('pointercancel', letGo);
-
-    const showFace = (f) => enlarge({ src: f.dataset.src, alt: f.dataset.alt || '' });
-    cube.querySelectorAll('.ttg-face').forEach((faceBtn) => {
-      faceBtn.addEventListener('click', () => showFace(faceBtn));   // keyboard
-    });
-    cubeScene.addEventListener('click', (e) => {
-      if (e.detail === 0 || moved || !onCube(e)) return;   // a throw is not a click
-      showFace(cube.querySelector(`.ttg-face[data-face="${activeFace}"]`));
-    });
-
-    // A name makes the cube jump and land on that character
-    pills.forEach((pill) => {
-      pill.addEventListener('click', () => {
-        promised = Number(pill.dataset.goto || 0);
-        goal = null;
-        // Every toss is different: height, direction and tumble are random
-        const rand = (lo, hi) => (lo + Math.random() * (hi - lo)) * (Math.random() < 0.5 ? -1 : 1);
-        vy = -Math.sqrt(2 * GRAVITY * size * (0.62 + Math.random() * 0.3));
-        vx = rand(140, 460);
-        spin = [rand(5, 11), rand(3, 9), rand(2, 7)];
-        y -= 1;
-        bounces = 0;
-        entered = true;
-        wake();
-      });
-    });
-
-    measureCube();
-    window.addEventListener('resize', () => { measureCube(); x = Math.max(-wall, Math.min(wall, x)); draw(); }, { passive: true });
-    setActivePill(0);
-    if (animate) {
-      // First look: the cube falls in from above
-      y = -size * 2.6;
-      entered = false;
-      q = mul(about(0.6, 0.64, 0.48, 2.2), poses[0]);
-      goal = null;
-      new IntersectionObserver((entries, obs) => {
-        if (!entries.some((en) => en.isIntersecting)) return;
-        obs.disconnect();
-        spin = [2.4, 1.6, 0.8];
-        wake();
-      }, { threshold: 0.6 }).observe(cubeScene);
-    }
-    draw();
   }
 
   // --- Clip card: the picture shifts a little with the pointer ---

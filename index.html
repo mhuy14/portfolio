@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nguyen Minh Huy — Graphic Designer &amp; 3D Artist</title>
-  <meta name="description" content="Portfolio of Nguyen Minh Huy, graphic designer and 3D artist: posters, packaging, brand identity, 3D environments and interactive models.">
+  <title>Nguyen Minh Huy — Graphic Designer</title>
+  <meta name="description" content="Portfolio of Nguyen Minh Huy, Graphic Designer specialising in brand identity, posters, packaging and editorial layout.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Nguyen Minh Huy — Graphic Designer &amp; 3D Artist">
-  <meta property="og:description" content="Posters, packaging, layout and interactive 3D characters &amp; environments by Nguyen Minh Huy (Blender, Substance 3D Painter, Sketchfab).">
+  <meta property="og:title" content="Nguyen Minh Huy — Graphic Designer">
+  <meta property="og:description" content="Brand identity, posters, packaging, dielines and editorial layout by Nguyen Minh Huy.">
   <meta property="og:url" content="https://mhuy14.github.io/portfolio/">
   <meta property="og:image" content="https://mhuy14.github.io/portfolio/images/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:image" content="https://mhuy14.github.io/portfolio/images/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Nguyen Minh Huy — Graphic Designer &amp; 3D Artist">
-  <meta name="twitter:description" content="Posters, packaging, layout and interactive 3D characters &amp; environments by Nguyen Minh Huy.">
+  <meta name="twitter:title" content="Nguyen Minh Huy — Graphic Designer">
+  <meta name="twitter:description" content="Brand identity, posters, packaging and editorial layout by Nguyen Minh Huy.">
   <link rel="icon" href="data:,">
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/fraunces-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,13 +23,17 @@
 </head>
 <body>
   <a class="skip" href="#work" data-vi="Đến phần dự án">Skip to work</a>
+  <div class="wall" aria-hidden="true"></div>
   <div class="scroll-progress" aria-hidden="true"></div>
   <div class="cursor-pill" aria-hidden="true"></div>
   <div class="toast" role="status" aria-live="polite"></div>
 
-  <header class="nav">
+  <!-- Editorial floating navigation -->
+  <header class="nav" id="site-nav">
     <a class="brand" href="#top" aria-label="Minh Huy, back to top">
-      <span>Minh Huy</span><span class="brand-dot" aria-hidden="true"></span>
+      <span>Minh Huy</span>
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-index" aria-hidden="true">/ ’26</span>
     </a>
     <nav aria-label="Main">
       <a href="#about" data-vi="Giới thiệu">About</a>
@@ -44,70 +48,110 @@
   </header>
 
   <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <p class="who" data-vi="Nguyễn Minh Huy — Graphic Designer &amp; 3D Artist">Nguyen Minh Huy — Graphic Designer &amp; 3D Artist</p>
-      <h1 data-vi="<span class='line-mask'><span class='line-inner'>Học nhanh,</span></span><span class='line-mask'><span class='line-inner'><i>làm</i> ra việc.</span></span>">
-        <span class="line-mask"><span class="line-inner">Learning fast,</span></span>
-        <span class="line-mask"><span class="line-inner"><i>making</i> things.</span></span>
-      </h1>
-      <div class="hero-meta">
-        <p class="label available"><span class="dot" aria-hidden="true"></span><span data-vi="Sẵn sàng nhận việc">Available for work</span></p>
-        <p data-vi="Mình làm thương hiệu, poster, bao bì, web, mô hình 3D và animation, từ ý tưởng đầu tiên tới file hoàn chỉnh.">I design brands, posters, packaging and websites, and build 3D models and animation, from first idea to finished file.</p>
-        <a class="hero-cta magnetic-soft" href="#work">
-          <span data-vi="Xem dự án chọn lọc">Explore selected work</span>
-          <span class="arrow" aria-hidden="true">↓</span>
-        </a>
+    <!-- Hero — Atmospheric Gallery Stage -->
+    <section class="hero" id="hero">
+
+      <div class="hero-inner">
+        <div class="hero-topbar">
+          <p class="who" data-vi="Nguyễn Minh Huy — Graphic Designer">Nguyen Minh Huy — Graphic Designer</p>
+          <p class="hero-loc"><span class="live-dot" aria-hidden="true"></span><span data-vi="Hà Nội, Việt Nam · Sẵn sàng nhận việc">Hanoi, Vietnam · Available for work</span></p>
+        </div>
+
+        <div class="hero-title-row">
+          <h1 data-vi="<span class='line-mask'><span class='line-inner'>Học nhanh,</span></span><span class='line-mask'><span class='line-inner'><i>làm</i> ra việc.</span></span>">
+            <span class="line-mask"><span class="line-inner">Learning fast,</span></span>
+            <span class="line-mask"><span class="line-inner"><i>making</i> things.</span></span>
+          </h1>
+          <div class="stamp-badge" aria-hidden="true">
+            <svg viewBox="0 0 120 120" width="112" height="112">
+              <defs><path id="stampCircle" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"/></defs>
+              <text font-size="9.6" font-weight="700" letter-spacing="2.3">
+                <textPath href="#stampCircle">GRAPHIC DESIGN • HANOI • PORTFOLIO ’26 • </textPath>
+              </text>
+            </svg>
+            <span class="stamp-center">↓</span>
+          </div>
+        </div>
+
+        <div class="hero-meta">
+          <div class="hero-intro">
+            <p class="eyebrow" data-vi="Thương hiệu · Poster · Bao bì · Ấn phẩm">Branding · Posters · Packaging · Editorial</p>
+            <p class="hero-desc" data-vi="Mình là graphic designer ở Hà Nội. Việc chính của mình là nhận diện thương hiệu, poster, bao bì và dàn trang. 3D là kỹ năng phụ, dùng khi dự án cần.">I’m a graphic designer in Hanoi. My main work is brand identity, posters, packaging and layout. 3D is a second skill I use when a project needs it.</p>
+          </div>
+          <div class="hero-actions">
+            <a class="hero-cta magnetic-soft" href="#work">
+              <span data-vi="Xem dự án đồ họa">Explore graphic work</span>
+              <span class="arrow" aria-hidden="true">↓</span>
+            </a>
+            <a class="hero-ghost" href="#contact" data-vi="Liên hệ ngay ↗">Get in touch ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expanding Accordion Showreel Strip -->
+      <div class="strip-wrap">
+        <div class="strip-label">
+          <span><span class="hover-only" data-vi="Rê chuột để mở rộng · ">Hover to expand · </span><span data-vi="Bấm để xem">Click to enter</span></span>
+        </div>
+        <ul class="strip" aria-label="Selected work">
+          <li data-cursor="VIEW"><a href="#posters"><div class="strip-frame"><span class="strip-num">01</span><img src="images/sony-tet.webp" alt="Sony sound bar Tết poster" width="1400" height="1202"></div><span class="strip-cap" data-vi="Poster">Posters</span></a></li>
+          <li data-cursor="VIEW"><a href="#chocofruit"><div class="strip-frame"><span class="strip-num">02</span><img src="images/choco-logo-tagline.webp" alt="Chocofruit logo with the line Delight in every bite!" width="1400" height="990"></div><span class="strip-cap" data-vi="Thương hiệu">Brand identity</span></a></li>
+          <li data-cursor="VIEW"><a href="#magazine"><div class="strip-frame"><span class="strip-num">03</span><img src="images/magazine-vogue.webp" alt="Fashion magazine cover and black-and-white spread" width="1800" height="1200"></div><span class="strip-cap" data-vi="Tạp chí">Magazine</span></a></li>
+          <li data-cursor="VIEW"><a href="#art"><div class="strip-frame"><span class="strip-num">04</span><img src="images/art-moon.webp" alt="Child asleep on a crescent moon over a lake" width="2000" height="1125"></div><span class="strip-cap" data-vi="Minh họa">Illustration</span></a></li>
+          <li data-cursor="SCAN"><a href="#environments"><div class="strip-frame"><span class="strip-num">05</span><img src="images/env-yard.webp" alt="Finished yard scene with wooden tanks, pipes and yellow grass" width="1400" height="788"></div><span class="strip-cap" data-vi="Bối cảnh 3D">3D environments</span></a></li>
+          <li data-cursor="VIEW"><a href="#models"><div class="strip-frame"><span class="strip-num">06</span><img src="images/model-beastboy-preview.webp" alt="Beast Boy 3D character model" width="1200" height="675"></div><span class="strip-cap" data-vi="Mô hình 3D">3D models</span></a></li>
+        </ul>
       </div>
     </section>
 
-    <!-- Accordion Filmstrip -->
-    <div class="strip-wrap">
-      <ul class="strip" aria-label="Selected work">
-        <li data-cursor="VIEW"><a href="#posters"><div class="strip-frame"><span class="strip-num">01</span><img src="images/sony-tet.webp" alt="Sony sound bar Tết poster" width="1400" height="1202"></div><span class="strip-cap" data-vi="Poster">Posters</span></a></li>
-        <li data-cursor="VIEW"><a href="#chocofruit"><div class="strip-frame"><span class="strip-num">02</span><img src="images/choco-logo-tagline.webp" alt="Chocofruit logo with the line Delight in every bite!" width="1400" height="990"></div><span class="strip-cap" data-vi="Thương hiệu">Brand identity</span></a></li>
-        <li data-cursor="VIEW"><a href="#magazine"><div class="strip-frame"><span class="strip-num">03</span><img src="images/magazine-vogue.webp" alt="Fashion magazine cover and black-and-white spread" width="1800" height="1200"></div><span class="strip-cap" data-vi="Tạp chí">Magazine</span></a></li>
-        <li data-cursor="VIEW"><a href="#art"><div class="strip-frame"><span class="strip-num">04</span><img src="images/art-moon.webp" alt="Child asleep on a crescent moon over a lake" width="2000" height="1125"></div><span class="strip-cap" >Art &amp; Sketch</span></a></li>
-        <li data-cursor="SCAN"><a href="#environments"><div class="strip-frame"><span class="strip-num">05</span><img src="images/env-yard.webp" alt="Finished yard scene with wooden tanks, pipes and yellow grass" width="1400" height="788"></div><span class="strip-cap" data-vi="Môi trường 3D">3D environments</span></a></li>
-        <li data-cursor="VIEW"><a href="#models"><div class="strip-frame"><span class="strip-num">06</span><img src="images/model-beastboy-preview.webp" alt="Beast Boy 3D character model" width="1200" height="675"></div><span class="strip-cap" data-vi="Mô hình 3D">3D models</span></a></li>
-      </ul>
-    </div>
-
-    <!-- Editorial Marquee Ticker -->
-    <div class="ticker-band" aria-label="Disciplines">
-      <div class="ticker-viewport">
-        <div class="ticker-track">
-          <span>Posters <b>·</b> Brand Identity <b>·</b> Packaging &amp; Dieline <b>·</b> Editorial Layout <b>·</b> Blender 3D <b>·</b> Environments <b>·</b> Character Modeling <b>·</b> Wireframe &amp; Rigging <b>·</b> Illustration <b>·</b></span>
-          <span aria-hidden="true">Posters <b>·</b> Brand Identity <b>·</b> Packaging &amp; Dieline <b>·</b> Editorial Layout <b>·</b> Blender 3D <b>·</b> Environments <b>·</b> Character Modeling <b>·</b> Wireframe &amp; Rigging <b>·</b> Illustration <b>·</b></span>
+    <!-- Dual-Direction Editorial Marquee Ticker -->
+    <div class="ticker-band" role="group" aria-label="Disciplines">
+      <div class="ticker-rows">
+        <div class="ticker-viewport">
+          <div class="ticker-track">
+            <span>Brand Identity <b>✦</b> Posters &amp; Key Visual <b>✦</b> Packaging &amp; Dieline <b>✦</b> Editorial Layout <b>✦</b> Typography <b>✦</b> Illustration <b>✦</b></span>
+            <span aria-hidden="true">Brand Identity <b>✦</b> Posters &amp; Key Visual <b>✦</b> Packaging &amp; Dieline <b>✦</b> Editorial Layout <b>✦</b> Typography <b>✦</b> Illustration <b>✦</b></span>
+            <span aria-hidden="true">Brand Identity <b>✦</b> Posters &amp; Key Visual <b>✦</b> Packaging &amp; Dieline <b>✦</b> Editorial Layout <b>✦</b> Typography <b>✦</b> Illustration <b>✦</b></span>
+            <span aria-hidden="true">Brand Identity <b>✦</b> Posters &amp; Key Visual <b>✦</b> Packaging &amp; Dieline <b>✦</b> Editorial Layout <b>✦</b> Typography <b>✦</b> Illustration <b>✦</b></span>
+          </div>
+        </div>
+        <div class="ticker-viewport is-reverse">
+          <div class="ticker-track">
+            <span>Blender 3D <b>·</b> Product Mockups <b>·</b> Retouching <b>·</b> AI-Assisted Workflow <b>·</b> Print-ready Files <b>·</b></span>
+            <span aria-hidden="true">Blender 3D <b>·</b> Product Mockups <b>·</b> Retouching <b>·</b> AI-Assisted Workflow <b>·</b> Print-ready Files <b>·</b></span>
+            <span aria-hidden="true">Blender 3D <b>·</b> Product Mockups <b>·</b> Retouching <b>·</b> AI-Assisted Workflow <b>·</b> Print-ready Files <b>·</b></span>
+            <span aria-hidden="true">Blender 3D <b>·</b> Product Mockups <b>·</b> Retouching <b>·</b> AI-Assisted Workflow <b>·</b> Print-ready Files <b>·</b></span>
+            <span aria-hidden="true">Blender 3D <b>·</b> Product Mockups <b>·</b> Retouching <b>·</b> AI-Assisted Workflow <b>·</b> Print-ready Files <b>·</b></span>
+            <span aria-hidden="true">Blender 3D <b>·</b> Product Mockups <b>·</b> Retouching <b>·</b> AI-Assisted Workflow <b>·</b> Print-ready Files <b>·</b></span>
+          </div>
         </div>
       </div>
-      <button type="button" class="ticker-toggle" aria-label="Pause scrolling text" title="Pause / Play">❚❚</button>
     </div>
 
     <!-- About -->
     <section id="about" class="section about">
-      <div>
+      <div class="about-left">
+        <p class="eyebrow" data-vi="00 / Hồ sơ">00 / Profile</p>
         <h2 data-vi="Xin chào, mình là <i>Nguyễn Minh Huy.</i>">Hello, I’m <i>Nguyen Minh Huy.</i></h2>
-        <p class="lead" data-vi="Mình là designer làm cả đồ họa lẫn 3D. Mình học quản lý xây dựng, từng giám sát thi công, pha chế và làm bếp trước khi chuyển sang thiết kế năm 27 tuổi. Hiện mình tập trung vào nhân vật và bối cảnh 3D.">I’m a designer working in both graphics and 3D. I studied construction management and worked as a site supervisor, bartender and pizza chef before moving into design at 27. Right now I’m focused on 3D characters and environments.</p>
+        <p class="lead" data-vi="Mình làm graphic design là chính: nhận diện thương hiệu, poster, bao bì và dàn trang. 3D là phần phụ, mình dựng thêm mockup, bối cảnh hoặc mô hình khi dự án cần.">Graphic design is my main work: brand identity, posters, packaging and layout. 3D comes second. I build mockups, scenes or models when a project needs them.</p>
         <div class="stat-row">
-          <div><b>6</b><span data-vi="Nhóm dự án">Project groups</span></div>
-          <div><b>8</b><span data-vi="Mô hình 3D tương tác">Interactive 3D models</span></div>
-          <div><b>27</b><span data-vi="Tuổi bắt đầu thiết kế">Age pivoting to design</span></div>
+          <div><b>4</b><span data-vi="Nhóm dự án đồ họa">Graphic project groups</span></div>
+          <div><b>26</b><span data-vi="Trang Brand Book">Brand book slides</span></div>
+          <div><b>27</b><span data-vi="Tuổi bắt đầu thiết kế">Age I started design</span></div>
         </div>
       </div>
-      <div>
+      <div class="about-right">
         <h3 class="sub" data-vi="Học vấn &amp; kinh nghiệm">Education &amp; experience</h3>
         <ol class="timeline">
           <li><span data-vi="2022 – nay">2022 – now</span><p><b data-vi="Graphic designer tự do">Freelance graphic designer</b></p></li>
-          <li><span>10/2024 – 02/2025</span><p><b data-vi="3D Modeler (Fresher)">3D Modeler (Fresher)</b><em>TD Entertainment</em><small class="tl-note" data-vi="Thiết kế map voxel, props và viết code cho Teardown; làm texture cho Jurassic World Evolution 1 &amp; 2.">Voxel map design, props and coding for Teardown; texturing for Jurassic World Evolution 1 &amp; 2.</small></p></li>
+          <li><span>10/2024 – 02/2025</span><p><b data-vi="3D Modeler (Fresher)">3D Modeler (Fresher)</b><em>TD Entertainment</em><small class="tl-note" data-vi="Làm map, props và texture cho game (Teardown, Jurassic World Evolution 1 &amp; 2).">Maps, props and textures for games (Teardown, Jurassic World Evolution 1 &amp; 2).</small></p></li>
           <li><span>2022 – 2024</span><p><b data-vi="Thiết kế Đa phương tiện">Multimedia Design</b><em>FPT Arena</em></p></li>
           <li><span>2014 – 2021</span><p><b data-vi="Quản lý xây dựng">Construction management</b><em>HUCE</em></p></li>
-          <li><span>2017 – 2022</span><p><b data-vi="Kinh nghiệm trước khi chuyển ngành">Prior hands-on work</b><small class="tl-note" data-vi="Giám sát thi công, đầu bếp pizza (Pizza 4P’s), bartender (Thang Long Opera Hotel), bán hàng (Giovanni), tài xế Grab &amp; shipper.">Construction supervision, pizza chef (Pizza 4P’s), bartender (Thang Long Opera Hotel), shop assistant (Giovanni), Grab driver &amp; shipper.</small></p></li>
         </ol>
         <h3 class="sub awards-title" data-vi="Giải thưởng">Awards</h3>
         <ul class="awards">
           <li><b data-vi="Giải nhì">2nd Place</b><span data-vi="Thử thách sáng tạo bằng AI">AI Creative Challenge</span></li>
-          <li><b data-vi="Top 6">Top 6</b><span data-vi="Sinh viên xuất sắc học kỳ Summer — FAI Hà Nội 2024">Outstanding Students, Summer 2024 — FAI Hanoi</span></li>
+          <li><b data-vi="Top những sinh viên xuất sắc nhất">Among the top students</b><span data-vi="Học kỳ Summer 2024, FAI Hà Nội">Summer 2024, FAI Hanoi</span></li>
         </ul>
       </div>
     </section>
@@ -115,14 +159,19 @@
     <!-- Work -->
     <section id="work" class="section">
       <div class="section-head">
-        <h2 data-vi="Dự án chọn lọc">Selected work</h2>
+        <div>
+          <h2 data-vi="Dự án chọn lọc">Selected work</h2>
+        </div>
         <a class="link" href="https://www.behance.net/huyminh32" target="_blank" rel="noopener" data-vi="Xem thêm trên Behance ↗">More on Behance ↗</a>
       </div>
 
       <!-- 01 Posters -->
       <article class="project" id="posters">
         <div class="project-text">
-          <p class="num">01</p>
+          <div class="project-index">
+            <span class="num">01</span>
+            <span class="room-tag" data-vi="Phòng sáng · Print">Light Room · Print</span>
+          </div>
           <h3 data-vi="Poster">Posters</h3>
           <p data-vi="Bốn bài tập concept: hai poster Nike, billboard Sony và bìa báo cáo thường niên Erado Holding.">Four concept studies: two Nike posters, a Sony billboard and an annual report cover for Erado Holding.</p>
           <p class="hint"><span class="hover-only" data-vi="Rê chuột xem hiệu ứng nghiêng 3D · ">Hover for 3D tilt · </span><span data-vi="Bấm để xem chi tiết, bấm lần nữa để phóng to.">Click to inspect details, click again to enlarge.</span></p>
@@ -173,7 +222,10 @@
       <!-- 02 Chocofruit — Single-Stage Interactive Deck -->
       <article class="project" id="chocofruit">
         <div class="project-text">
-          <p class="num">02</p>
+          <div class="project-index">
+            <span class="num">02</span>
+            <span class="room-tag" data-vi="Brand Book · 26 trang">Brand Book · 26 slides</span>
+          </div>
           <h3 data-vi="Nhận diện thương hiệu">Brand identity</h3>
           <p data-vi="Chocofruit: đồ án nhóm 4 người tại FPT Arena cho thương hiệu socola đen vị trái cây Việt Nam. Ở đây là logo, hệ nhận diện và bao bì do mình phụ trách.">Chocofruit: a four-person group project at FPT Arena for a Vietnamese fruit dark chocolate brand. Shown here are the logo, identity and packaging I was in charge of.</p>
           <dl class="case">
@@ -244,7 +296,10 @@
       <!-- 03 Magazine -->
       <article class="project" id="magazine">
         <div class="project-text">
-          <p class="num">03</p>
+          <div class="project-index">
+            <span class="num">03</span>
+            <span class="room-tag" data-vi="Dàn trang · Editorial">Layout · Editorial</span>
+          </div>
           <h3 data-vi="Tạp chí">Magazine</h3>
           <p data-vi="Bài tập dàn trang tạp chí: một bìa và trang đôi thời trang, cùng một trang đôi bài minh họa.">Editorial layout study: a fashion cover and spread, plus an illustrated feature spread.</p>
           <dl class="case">
@@ -255,16 +310,19 @@
           <p class="more"><a href="https://www.behance.net/gallery/150342951/Indesign-Exercise-SEM1" target="_blank" rel="noopener" data-vi="Xem bài dàn trang trên Behance ↗">See the layouts on Behance ↗</a></p>
           <p class="tags" data-vi="Ý tưởng · Ấn phẩm · Dàn trang">Concept · Editorial · Layout</p>
         </div>
-        <div class="project-media two">
+        <div class="project-media two magazine-spreads">
           <button class="zoom" type="button" data-cursor="VIEW"><img src="images/magazine-vogue.webp" alt="Fashion magazine cover and black-and-white spread" width="1800" height="1200" loading="lazy"></button>
           <button class="zoom" type="button" data-cursor="VIEW"><img src="images/magazine-illustration.webp" alt="Magazine spread with an illustrated feature" width="1800" height="1200" loading="lazy"></button>
         </div>
       </article>
 
-      <!-- 04 Art & Sketch -->
+      <!-- 04 Art & Sketch — Dark Cinema Room Threshold -->
       <article class="project" id="art">
         <div class="project-text">
-          <p class="num">04</p>
+          <div class="project-index">
+            <span class="num">04</span>
+            <span class="room-tag" data-vi="Phòng tối · Illustration">Dark Chamber · Art</span>
+          </div>
           <h3 data-vi="Art &amp; Sketch">Art &amp; Sketch</h3>
           <p data-vi="Hai tranh đêm cùng một nhân vật: ngủ trên trăng khuyết và mang ngôi sao về nhà.">Two night scenes with the same character: asleep on a crescent moon, and carrying a star home.</p>
           <dl class="case">
@@ -283,7 +341,10 @@
       <!-- 05 3D Environments — Interactive Scanline Wipe -->
       <article class="project" id="environments">
         <div class="project-text">
-          <p class="num">05</p>
+          <div class="project-index">
+            <span class="num">05</span>
+            <span class="room-tag" data-vi="3D · Blender">3D · Blender</span>
+          </div>
           <h3 data-vi="Môi trường 3D">3D environments</h3>
           <p data-vi="Năm cảnh 3D dựng trong Blender. Bấm nút trên ảnh để so bản dựng khối với ảnh hoàn thiện.">Five 3D scenes built in Blender. Use the buttons to compare the blockout with the final render.</p>
           <dl class="case">
@@ -302,65 +363,65 @@
 
         <div class="env-list">
           <div class="env-stack">
-          <div class="env-item" id="env-yard">
-            <div class="env-head">
-              <h4 data-vi="Khu sân">Yard</h4>
-              <div class="mode-switch" role="group" aria-label="Yard view mode">
-                <button type="button" data-mode="final" aria-pressed="true" data-vi="Ảnh hoàn thiện">Final Render</button>
-                <button type="button" data-mode="blockout" aria-pressed="false" data-vi="Bản dựng khối">Blender Blockout</button>
+            <div class="env-item" id="env-yard">
+              <div class="env-head">
+                <h4 data-vi="Khu sân">Yard</h4>
+                <div class="mode-switch" role="group" aria-label="Yard view mode">
+                  <button type="button" data-mode="final" aria-pressed="true" data-vi="Ảnh hoàn thiện">Final Render</button>
+                  <button type="button" data-mode="blockout" aria-pressed="false" data-vi="Bản dựng khối">Blender Blockout</button>
+                </div>
+              </div>
+              <p data-vi="Khu sân cách điệu với bồn gỗ nối ống dẫn, đá, đạo cụ và cỏ vàng.">A stylised yard of wooden tanks joined by pipes, rocks, scattered props and yellow grass.</p>
+              <div class="env-stage" data-view="final">
+                <span class="env-badge">FINAL TOON RENDER</span>
+                <span class="scan-beam" aria-hidden="true"></span>
+                <button class="env-layer final" type="button" data-cursor="VIEW"><img src="images/env-yard.webp" alt="Finished yard scene with wooden tanks, pipes and yellow grass" width="1400" height="788" loading="lazy"></button>
+                <button class="env-layer blockout" type="button" data-cursor="VIEW" tabindex="-1"><img src="images/env-yard-blockout.webp" alt="Blender 4.0 viewport blockout of the yard scene" width="1400" height="788" loading="lazy"></button>
               </div>
             </div>
-            <p data-vi="Khu sân cách điệu với bồn gỗ nối ống dẫn, đá, đạo cụ và cỏ vàng.">A stylised yard of wooden tanks joined by pipes, rocks, scattered props and yellow grass.</p>
-            <div class="env-stage" data-view="final">
-              <span class="env-badge">FINAL TOON RENDER</span>
-              <span class="scan-beam" aria-hidden="true"></span>
-              <button class="env-layer final" type="button" data-cursor="VIEW"><img src="images/env-yard.webp" alt="Finished yard scene with wooden tanks, pipes and yellow grass" width="1400" height="788" loading="lazy"></button>
-              <button class="env-layer blockout" type="button" data-cursor="VIEW" tabindex="-1"><img src="images/env-yard-blockout.webp" alt="Blender 4.0 viewport blockout of the yard scene" width="1400" height="788" loading="lazy"></button>
+
+            <div class="env-item" id="env-ruins">
+              <div class="env-head">
+                <h4 data-vi="Tàn tích">Ruins</h4>
+                <div class="mode-switch" role="group" aria-label="Ruins view mode">
+                  <button type="button" data-mode="final" aria-pressed="true" data-vi="Ảnh hoàn thiện">Final Render</button>
+                  <button type="button" data-mode="blockout" aria-pressed="false" data-vi="Bản dựng khối">Blender Blockout</button>
+                </div>
+              </div>
+              <p data-vi="Sân đổ nát dưới tường gạch mái vòm tạo bằng Boolean trong Blender, kèm cột gỗ, cờ và thùng hàng.">A ruined courtyard under a brick wall of Boolean-cut arches, wooden pillars, banners and crates.</p>
+              <div class="env-stage" data-view="final">
+                <span class="env-badge">FINAL TOON RENDER</span>
+                <span class="scan-beam" aria-hidden="true"></span>
+                <button class="env-layer final" type="button" data-cursor="VIEW"><img src="images/env-ruins.webp" alt="Finished ruins scene with an arched brick wall, pillars and banners" width="1400" height="788" loading="lazy"></button>
+                <button class="env-layer blockout" type="button" data-cursor="VIEW" tabindex="-1"><img src="images/env-ruins-blockout.webp" alt="Blender 4.0 viewport blockout of the ruins scene" width="1400" height="788" loading="lazy"></button>
+              </div>
+            </div>
+
+            <div class="env-item" id="env-cave">
+              <div class="env-head">
+                <h4 data-vi="Hang đá">Cave</h4>
+                <div class="mode-switch" role="group" aria-label="Cave view mode">
+                  <button type="button" data-mode="final" aria-pressed="true" data-vi="Ảnh hoàn thiện">Final Render</button>
+                  <button type="button" data-mode="blockout" aria-pressed="false" data-vi="Bản dựng khối">Blender Blockout</button>
+                </div>
+              </div>
+              <p data-vi="Hang đá cắt lớp với khoang trên vách, cột đá, bộ xương và lối đi lát đá giữa hai cánh cửa.">A cutaway cave with wall capsules, rock pillars, a skeleton and a stone path framing the scene like a stage set.</p>
+              <div class="env-stage" data-view="final">
+                <span class="env-badge">FINAL TOON RENDER</span>
+                <span class="scan-beam" aria-hidden="true"></span>
+                <button class="env-layer final" type="button" data-cursor="VIEW"><img src="images/env-cave.webp" alt="Finished cave scene with capsules, rock pillars and a skeleton" width="1400" height="788" loading="lazy"></button>
+                <button class="env-layer blockout" type="button" data-cursor="VIEW" tabindex="-1"><img src="images/env-cave-blockout.webp" alt="Blender 4.0 viewport blockout of the cave scene" width="1400" height="788" loading="lazy"></button>
+              </div>
             </div>
           </div>
 
-          <div class="env-item" id="env-ruins">
-            <div class="env-head">
-              <h4 data-vi="Tàn tích">Ruins</h4>
-              <div class="mode-switch" role="group" aria-label="Ruins view mode">
-                <button type="button" data-mode="final" aria-pressed="true" data-vi="Ảnh hoàn thiện">Final Render</button>
-                <button type="button" data-mode="blockout" aria-pressed="false" data-vi="Bản dựng khối">Blender Blockout</button>
-              </div>
-            </div>
-            <p data-vi="Sân đổ nát dưới tường gạch mái vòm tạo bằng Boolean trong Blender, kèm cột gỗ, cờ và thùng hàng.">A ruined courtyard under a brick wall of Boolean-cut arches, wooden pillars, banners and crates.</p>
-            <div class="env-stage" data-view="final">
-              <span class="env-badge">FINAL TOON RENDER</span>
-              <span class="scan-beam" aria-hidden="true"></span>
-              <button class="env-layer final" type="button" data-cursor="VIEW"><img src="images/env-ruins.webp" alt="Finished ruins scene with an arched brick wall, pillars and banners" width="1400" height="788" loading="lazy"></button>
-              <button class="env-layer blockout" type="button" data-cursor="VIEW" tabindex="-1"><img src="images/env-ruins-blockout.webp" alt="Blender 4.0 viewport blockout of the ruins scene" width="1400" height="788" loading="lazy"></button>
-            </div>
-          </div>
-
-          <div class="env-item" id="env-cave">
-            <div class="env-head">
-              <h4 data-vi="Hang đá">Cave</h4>
-              <div class="mode-switch" role="group" aria-label="Cave view mode">
-                <button type="button" data-mode="final" aria-pressed="true" data-vi="Ảnh hoàn thiện">Final Render</button>
-                <button type="button" data-mode="blockout" aria-pressed="false" data-vi="Bản dựng khối">Blender Blockout</button>
-              </div>
-            </div>
-            <p data-vi="Hang đá cắt lớp với khoang trên vách, cột đá, bộ xương và lối đi lát đá giữa hai cánh cửa.">A cutaway cave with wall capsules, rock pillars, a skeleton and a stone path framing the scene like a stage set.</p>
-            <div class="env-stage" data-view="final">
-              <span class="env-badge">FINAL TOON RENDER</span>
-              <span class="scan-beam" aria-hidden="true"></span>
-              <button class="env-layer final" type="button" data-cursor="VIEW"><img src="images/env-cave.webp" alt="Finished cave scene with capsules, rock pillars and a skeleton" width="1400" height="788" loading="lazy"></button>
-              <button class="env-layer blockout" type="button" data-cursor="VIEW" tabindex="-1"><img src="images/env-cave-blockout.webp" alt="Blender 4.0 viewport blockout of the cave scene" width="1400" height="788" loading="lazy"></button>
-            </div>
-          </div>
-
-          </div><!-- /.env-stack -->
           <div class="env-item" id="env-farm">
             <div class="env-head"><h4 data-vi="Nông trại">Farm</h4></div>
             <p data-vi="Nông trại 3D. Bấm để mở và xoay xem.">A 3D farm. Click to open it and look around.</p>
             <div class="slot">
               <button type="button" class="scene-facade" data-embed-src="https://sketchfab.com/models/2cfa1290424f4a1b802ee985a1a471c8/embed" data-embed-title="Farm" data-cursor="3D">
-                <div class="cube-wrap" aria-hidden="true"><div class="wire-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-                <strong>Farm</strong>
+                <span class="cube-wrap" aria-hidden="true"><span class="wire-cube"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+                <strong data-vi="Nông trại">Farm</strong>
                 <small data-vi="▶ Tải cảnh 3D tương tác">▶ Launch interactive 3D</small>
               </button>
             </div>
@@ -371,8 +432,8 @@
             <p data-vi="Bối cảnh nội thất isometric luyện bố cục và ánh sáng trong Blender.">An isometric interior room scene practicing layout and lighting in Blender.</p>
             <div class="slot">
               <button type="button" class="scene-facade" data-embed-src="https://sketchfab.com/models/f2bd2c7c5e4a46d1b91f6baf68b202af/embed" data-embed-title="3D Room" data-cursor="3D">
-                <div class="cube-wrap" aria-hidden="true"><div class="wire-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-                <strong>3D Room (Isometric)</strong>
+                <span class="cube-wrap" aria-hidden="true"><span class="wire-cube"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+                <strong data-vi="Phòng 3D (Isometric)">3D Room (Isometric)</strong>
                 <small data-vi="▶ Tải cảnh 3D tương tác">▶ Launch interactive 3D</small>
               </button>
             </div>
@@ -380,10 +441,13 @@
         </div>
       </article>
 
-      <!-- 06 3D Models — on-demand Sketchfab -->
+      <!-- 06 3D Models — Pipeline + On-Demand Sketchfab -->
       <article class="project" id="models">
         <div class="project-text">
-          <p class="num">06</p>
+          <div class="project-index">
+            <span class="num">06</span>
+            <span class="room-tag" data-vi="3D · Sketchfab">3D · Sketchfab</span>
+          </div>
           <h3 data-vi="Mô hình 3D">3D models</h3>
           <p data-vi="Tám mô hình 3D trên Sketchfab: 6 nhân vật Teen Titans Go! dựng từ sketch của Hà My (đồ án nhóm), cùng Robot và Tĩnh vật.">Eight 3D models on Sketchfab: 6 Teen Titans Go! characters built from Hà My’s sketches (group project), plus Robot and Still Life.</p>
           <dl class="case">
@@ -391,22 +455,17 @@
             <dt data-vi="Cách làm">Process</dt><dd data-vi="Dựng high poly từ sketch của Hà My, làm lại lưới, trải UV, lên texture rồi gắn xương trong Blender.">Build the high poly from Hà My’s sketches, remake the mesh, unwrap the UVs, texture, then rig in Blender.</dd>
           </dl>
           <p class="hint" data-vi="Bấm vào mô hình để xoay 360°. Trong khung 3D xem được cả lưới.">Click any model to orbit in 3D. The viewer can show the wireframe too.</p>
-          <a class="clip-card" id="clip-card" href="https://www.behance.net/gallery/201521413/Teentitan-Go-3D" target="_blank" rel="noopener" data-cursor="PLAY">
-            <span class="clip-view">
-              <img src="images/clip-rooftop.webp" alt="The five Titans facing a giant armoured Slade with a sword, rendered in Blender" width="808" height="632" loading="lazy">
-              <span class="clip-time" data-vi="24 giây">24 sec</span>
-            </span>
-            <span class="clip-cap">
-              <span class="clip-play" aria-hidden="true"></span>
-              <span><b data-vi="Đại chiến trên mái nhà">Rooftop Showdown</b><small data-vi="Clip animation 3D · Blender · Behance ↗">3D animation clip · Blender · Behance ↗</small></span>
-            </span>
-          </a>
           <p class="tags" data-vi="Dựng hình 3D · Topology · Rigging · Blender">3D modeling · Topology · Rigging · Blender</p>
         </div>
 
         <section class="proc" id="proc" aria-labelledby="proc-title">
-          <h4 id="proc-title" data-vi="Từ sketch tới 3D">From sketch to 3D</h4>
-          <p data-vi="Chọn một nhân vật, rồi bấm từng bước để xem nó được dựng thế nào.">Pick a character, then step through how it was built.</p>
+          <div class="proc-head">
+            <div>
+              <h4 id="proc-title" data-vi="Từ sketch tới 3D">From sketch to 3D</h4>
+              <p data-vi="Chọn một nhân vật, rồi bấm từng bước để xem nó được dựng thế nào.">Pick a character, then step through how it was built.</p>
+            </div>
+            <span class="proc-step-badge" id="proc-step-badge">01 / 06</span>
+          </div>
           <div class="proc-who" role="group" aria-label="Character">
             <button type="button" class="proc-pill is-active" data-who="beastboy" aria-pressed="true">Beast Boy</button>
             <button type="button" class="proc-pill" data-who="starfire" aria-pressed="false">Starfire</button>
@@ -419,12 +478,12 @@
             <img src="images/proc-beastboy-sketch.webp" alt="Beast Boy, Sketch" width="1600" height="900" loading="lazy">
           </button>
           <div class="proc-steps" role="group" aria-label="Step">
-            <button type="button" data-step="sketch" aria-pressed="true"><span>1</span> <b>Sketch</b><small>Hà My</small></button>
-            <button type="button" data-step="highpoly" aria-pressed="false"><span>2</span> <b>High poly</b><small>Minh Huy</small></button>
-            <button type="button" data-step="wireframe" aria-pressed="false"><span>3</span> <b>Wireframe</b><small>Minh Huy</small></button>
-            <button type="button" data-step="uv" aria-pressed="false"><span>4</span> <b>UV</b><small>Minh Huy</small></button>
-            <button type="button" data-step="texture" aria-pressed="false"><span>5</span> <b>Texture</b><small>Minh Huy</small></button>
-            <button type="button" data-step="rig" aria-pressed="false"><span>6</span> <b>Rig</b><small>Minh Huy</small></button>
+            <button type="button" data-step="sketch" aria-pressed="true"><span>01</span> <b>Sketch</b><small>Hà My</small></button>
+            <button type="button" data-step="highpoly" aria-pressed="false"><span>02</span> <b>High poly</b><small>Minh Huy</small></button>
+            <button type="button" data-step="wireframe" aria-pressed="false"><span>03</span> <b>Wireframe</b><small>Minh Huy</small></button>
+            <button type="button" data-step="uv" aria-pressed="false"><span>04</span> <b>UV</b><small>Minh Huy</small></button>
+            <button type="button" data-step="texture" aria-pressed="false"><span>05</span> <b>Texture</b><small>Minh Huy</small></button>
+            <button type="button" data-step="rig" aria-pressed="false"><span>06</span> <b>Rig</b><small>Minh Huy</small></button>
           </div>
           <p class="proc-credit" data-vi="&lt;b&gt;Đồ án nhóm 4 người.&lt;/b&gt; Sketch nhân vật: Hà My. Toàn bộ mô hình 3D: Minh Huy."><b>Group project, 4 people.</b> Character sketches: Hà My. All 3D models: Minh Huy.</p>
         </section>
@@ -432,7 +491,7 @@
         <ul class="model-grid">
           <li class="model">
             <div class="slot">
-              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/6a7ea1213fc54dea91a3861f6c930e89/embed" data-embed-title="Beast Boy" data-cursor="VIEW 3D" aria-label="Load 3D model: Beast Boy">
+              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/6a7ea1213fc54dea91a3861f6c930e89/embed" data-embed-title="Beast Boy" data-cursor="3D" aria-label="Load 3D model: Beast Boy">
                 <img class="preview-img" src="images/model-beastboy-preview.webp" alt="Beast Boy 3D model preview" loading="lazy">
                 <span class="play-pill" data-vi="▶ Xem 3D">▶ View 3D</span>
               </button>
@@ -446,7 +505,7 @@
 
           <li class="model">
             <div class="slot">
-              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/12578d372568459686715d19979d3b7a/embed" data-embed-title="Starfire" data-cursor="VIEW 3D" aria-label="Load 3D model: Starfire">
+              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/12578d372568459686715d19979d3b7a/embed" data-embed-title="Starfire" data-cursor="3D" aria-label="Load 3D model: Starfire">
                 <img class="preview-img" src="images/model-starfire-preview.webp" alt="Starfire 3D model preview" loading="lazy">
                 <span class="play-pill" data-vi="▶ Xem 3D">▶ View 3D</span>
               </button>
@@ -460,7 +519,7 @@
 
           <li class="model">
             <div class="slot">
-              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/da4f5df4658642ea9ba4b64c23f984a0/embed" data-embed-title="Robin" data-cursor="VIEW 3D" aria-label="Load 3D model: Robin">
+              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/da4f5df4658642ea9ba4b64c23f984a0/embed" data-embed-title="Robin" data-cursor="3D" aria-label="Load 3D model: Robin">
                 <img class="preview-img" src="images/model-robin-preview.webp" alt="Robin 3D model preview" loading="lazy">
                 <span class="play-pill" data-vi="▶ Xem 3D">▶ View 3D</span>
               </button>
@@ -474,7 +533,7 @@
 
           <li class="model">
             <div class="slot">
-              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/f7f1017cc9cb4ed781881fdd64c0ece2/embed" data-embed-title="Raven" data-cursor="VIEW 3D" aria-label="Load 3D model: Raven">
+              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/f7f1017cc9cb4ed781881fdd64c0ece2/embed" data-embed-title="Raven" data-cursor="3D" aria-label="Load 3D model: Raven">
                 <img class="preview-img" src="images/model-raven-preview.webp" alt="Raven 3D model preview" loading="lazy">
                 <span class="play-pill" data-vi="▶ Xem 3D">▶ View 3D</span>
               </button>
@@ -488,7 +547,7 @@
 
           <li class="model">
             <div class="slot">
-              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/a4c04661a9394ce9b16eb58588b2016f/embed" data-embed-title="Cyborg" data-cursor="VIEW 3D" aria-label="Load 3D model: Cyborg">
+              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/a4c04661a9394ce9b16eb58588b2016f/embed" data-embed-title="Cyborg" data-cursor="3D" aria-label="Load 3D model: Cyborg">
                 <img class="preview-img" src="images/model-cyborg-preview.webp" alt="Cyborg 3D model preview" loading="lazy">
                 <span class="play-pill" data-vi="▶ Xem 3D">▶ View 3D</span>
               </button>
@@ -502,7 +561,7 @@
 
           <li class="model">
             <div class="slot">
-              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/5d6618b590aa46e7b836cff051aa65b4/embed" data-embed-title="Slade" data-cursor="VIEW 3D" aria-label="Load 3D model: Slade">
+              <button type="button" class="embed-facade" data-embed-src="https://sketchfab.com/models/5d6618b590aa46e7b836cff051aa65b4/embed" data-embed-title="Slade" data-cursor="3D" aria-label="Load 3D model: Slade">
                 <img class="preview-img" src="images/model-slade-preview.webp" alt="Slade 3D model preview" loading="lazy">
                 <span class="play-pill" data-vi="▶ Xem 3D">▶ View 3D</span>
               </button>
@@ -517,7 +576,7 @@
           <li class="model">
             <div class="slot">
               <button type="button" class="scene-facade" data-embed-src="https://sketchfab.com/models/426eeafb12d644658060cc679aff15cf/embed" data-embed-title="Robot" data-cursor="3D">
-                <div class="cube-wrap" aria-hidden="true"><div class="wire-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                <span class="cube-wrap" aria-hidden="true"><span class="wire-cube"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
                 <strong>Robot</strong>
                 <small data-vi="▶ Tải 3D">▶ Load 3D</small>
               </button>
@@ -530,7 +589,7 @@
           <li class="model">
             <div class="slot">
               <button type="button" class="scene-facade" data-embed-src="https://sketchfab.com/models/281d4a4b5920411ebe43112ea9279a77/embed" data-embed-title="Still Life" data-cursor="3D">
-                <div class="cube-wrap" aria-hidden="true"><div class="wire-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                <span class="cube-wrap" aria-hidden="true"><span class="wire-cube"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
                 <strong data-vi="Tĩnh vật">Still Life</strong>
                 <small data-vi="▶ Tải 3D">▶ Load 3D</small>
               </button>
@@ -540,6 +599,17 @@
             <p class="tags" data-vi="Blender · Sketchfab">Blender · Sketchfab</p>
           </li>
         </ul>
+
+        <a class="clip-card" id="clip-card" href="https://www.behance.net/gallery/201521413/Teentitan-Go-3D" target="_blank" rel="noopener" data-cursor="PLAY">
+          <span class="clip-view">
+            <img src="images/clip-rooftop.webp" alt="The five Titans facing a giant armoured Slade with a sword, rendered in Blender" width="808" height="632" loading="lazy">
+            <span class="clip-time" data-vi="24 giây">24 sec</span>
+          </span>
+          <span class="clip-cap">
+            <span class="clip-play" aria-hidden="true"></span>
+            <span><b data-vi="Đại chiến trên mái nhà">Rooftop Showdown</b><small data-vi="Animation làm trong Blender từ 6 mô hình Teen Titans Go! ở trên · Behance ↗">Animated in Blender with the six Teen Titans Go! models above · Behance ↗</small></span>
+          </span>
+        </a>
       </article>
     </section>
 
@@ -563,14 +633,14 @@
           <p class="tools">Illustrator · Photoshop</p>
         </div>
         <div>
-          <h3>3D</h3>
-          <p class="what" data-vi="Sculpting, retopology, UV, baking, texturing, rigging, môi trường, mockup &amp; production">Sculpting, retopology, UV, baking, texturing, rigging, environments, mockups &amp; production</p>
-          <p class="tools">Blender · Substance 3D Painter</p>
-        </div>
-        <div>
           <h3 data-vi="Motion, UI &amp; web">Motion, UI &amp; web</h3>
           <p class="what" data-vi="Chuyển động, dựng video cơ bản, giao diện &amp; web cơ bản">Motion graphics, basic video editing, interfaces &amp; basic web</p>
           <p class="tools">Adobe XD · After Effects · Premiere Pro · Animate · HTML · CSS</p>
+        </div>
+        <div>
+          <h3>3D</h3>
+          <p class="what" data-vi="Sculpting, retopology, UV, baking, texturing, rigging, môi trường, mockup &amp; production">Sculpting, retopology, UV, baking, texturing, rigging, environments, mockups &amp; production</p>
+          <p class="tools">Blender · Substance 3D Painter</p>
         </div>
         <div class="skills-ai">
           <div class="ai-head">
@@ -588,25 +658,30 @@
       </div>
     </section>
 
-    <!-- Contact -->
+    <!-- Contact — Sculptural Cinema Finale -->
     <section id="contact" class="section contact">
-      <p class="label" data-vi="Cùng làm việc nhé">Let’s work together</p>
-      <div class="contact-row">
-        <a class="big magnetic" href="mailto:mhuy14195@gmail.com">mhuy14195@gmail.com</a>
-        <button type="button" class="copy-btn magnetic-soft" id="copy-email" data-email="mhuy14195@gmail.com" data-vi="Sao chép email">Copy email</button>
+      <div class="contact-chamber">
+        <div class="contact-content">
+          <p class="eyebrow" data-vi="Cùng làm việc nhé">Let’s work together</p>
+          <h2 class="contact-title" data-vi="Có ý tưởng? <i>Cứ nhắn mình.</i>">Have a project? <i>Let’s build it.</i></h2>
+          <div class="contact-row">
+            <a class="big magnetic" href="mailto:mhuy14195@gmail.com" data-cursor="MAIL">mhuy14195@gmail.com</a>
+            <button type="button" class="copy-btn magnetic-soft" id="copy-email" data-email="mhuy14195@gmail.com" data-cursor="COPY" data-vi="Sao chép email">Copy email</button>
+          </div>
+          <p class="contact-links">
+            <a href="tel:0969297551">0969 297 551</a>
+            <a href="https://www.facebook.com/mhuy14" target="_blank" rel="noopener">Facebook ↗</a>
+            <a href="https://www.behance.net/huyminh32" target="_blank" rel="noopener">Behance ↗</a>
+          </p>
+        </div>
       </div>
-      <p class="contact-links">
-        <a href="tel:0969297551">0969 297 551</a>
-        <a href="https://www.facebook.com/mhuy14" target="_blank" rel="noopener">Facebook ↗</a>
-        <a href="https://www.behance.net/huyminh32" target="_blank" rel="noopener">Behance ↗</a>
-      </p>
     </section>
   </main>
 
   <footer class="foot">
     <span>© Nguyen Minh Huy<span id="views" hidden></span></span>
     <button type="button" class="motion-btn" id="motion-btn" aria-pressed="true"><span data-vi="Chuyển động">Motion</span><i aria-hidden="true"></i></button>
-    <span data-vi="Thiết kế &amp; 3D — Hà Nội">Design &amp; 3D — Hanoi</span>
+    <span data-vi="Graphic Design — Hà Nội">Graphic Design — Hanoi</span>
   </footer>
 
   <!-- Only shown when the device asks for reduced motion -->
@@ -617,8 +692,11 @@
   </div>
 
   <dialog class="lightbox" aria-label="Enlarged image">
-    <button class="close" type="button" aria-label="Close">×</button>
-    <img src="" alt="">
+    <div class="lightbox-frame">
+      <button class="close" type="button" aria-label="Close">×</button>
+      <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+      <p class="lightbox-cap" id="lightbox-cap"></p>
+    </div>
   </dialog>
 
   <script src="js/script.js"></script>

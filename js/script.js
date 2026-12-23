@@ -80,15 +80,17 @@
   // --- Lightbox ---
   const box = document.querySelector('.lightbox');
   const big = box.querySelector('img');
+  const cap = document.getElementById('lightbox-cap');
   const enlarge = (img) => {
     if (!img || !img.src) return;
     if (typeof box.showModal !== 'function') { window.open(img.src, '_blank', 'noopener'); return; }
     big.src = img.src;
     big.alt = img.alt || '';
+    if (cap) cap.textContent = img.alt || '';
     box.showModal();
   };
   box.querySelector('.close').addEventListener('click', () => box.close());
-  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+  box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('lightbox-frame')) box.close(); });
   document.querySelectorAll('.zoom').forEach((btn) => {
     btn.addEventListener('click', () => enlarge(btn.querySelector('img')));
   });
@@ -208,15 +210,12 @@
     });
   }
 
-  // --- Ticker pause/play control (WCAG 2.2.2) ---
-  const tickerBand = document.querySelector('.ticker-band');
-  const tickerBtn = document.querySelector('.ticker-toggle');
-  if (tickerBand && tickerBtn) {
-    tickerBtn.addEventListener('click', () => {
-      const paused = tickerBand.classList.toggle('is-paused');
-      tickerBtn.textContent = paused ? '▶' : '❚❚';
-      tickerBtn.setAttribute('aria-label', paused ? 'Play scrolling text' : 'Pause scrolling text');
-    });
+  // --- Project text columns: tell the CSS how tall each one is, so it can stay in view while its work scrolls ---
+  if ('ResizeObserver' in window) {
+    const textSize = new ResizeObserver((entries) => entries.forEach(({ target }) => {
+      target.style.setProperty('--text-h', `${target.offsetHeight}px`);
+    }));
+    document.querySelectorAll('.project-text').forEach((el) => textSize.observe(el));
   }
 
   // --- 01 Posters: 3D tilt + gloss sheen + click-to-inspect/enlarge ---
@@ -227,7 +226,7 @@
     const info = document.querySelector('.poster-info');
     const home = document.createComment('poster-info');
     info.before(home);
-    const narrow = window.matchMedia('(max-width: 900px)');
+    const narrow = window.matchMedia('(max-width: 960px)');
     // Narrow screens: keep the details right under the row of the selected poster
     const put = (node) => { if (node.nextSibling !== info) node.after(info); };
     const placeInfo = () => {
@@ -438,14 +437,21 @@
   const proc = document.getElementById('proc');
   if (proc) {
     const stage = document.getElementById('proc-stage');
+    const stepBadge = document.getElementById('proc-step-badge');
     const who = [...proc.querySelectorAll('[data-who]')];
     const steps = [...proc.querySelectorAll('[data-step]')];
     const press = (list, on) => list.forEach((b) => b.setAttribute('aria-pressed', String(b === on)));
     const pressed = (list) => list.find((b) => b.getAttribute('aria-pressed') === 'true');
     const file = (person, step) => `images/proc-${person.dataset.who}-${step.dataset.step}.webp`;
     let turn = 0;
+    const syncStepBadge = () => {
+      if (!stepBadge) return;
+      const idx = Math.max(0, steps.indexOf(pressed(steps)));
+      stepBadge.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
+    };
     const show = async (back) => {
       const person = pressed(who), step = pressed(steps), mine = ++turn;
+      syncStepBadge();
       const img = new Image(1600, 900);
       img.src = file(person, step);
       img.alt = `${person.textContent}, ${step.querySelector('b').textContent}`;
@@ -557,7 +563,7 @@
       io.observe(el);
       rearm.observe(el);
     });
-    add('.env-item, .proc-steps > button', 'reveal');
+    add('.env-item, .proc-steps > button, .contact-chamber', 'reveal');
     add('.project-media > button, .poster-grid > button', 'reveal-img');
     add('.model, .skills > div', 'reveal-card');
   }
@@ -574,7 +580,7 @@
     const lines = document.querySelectorAll([
       '.section-head .link', '.about h2', '.about .lead', '.stat-row > div', '.about .sub', '.timeline li', '.awards li',
       '.project-text > p', '.project-text > .case > dt', '.project-text > .case > dd', '.poster-info', '.project-text .env-nav', '.clip-card',
-      '.proc > p', '.proc-who', '.proc-stage', '.skills .what', '.skills .tools', '.skills-ai li', '.contact > .label', '.contact-row', '.contact-links'
+      '.proc-head > div > p', '.proc-who', '.proc-stage', '.skills .what', '.skills .tools', '.skills-ai li', '.contact-title', '.contact-row', '.contact-links'
     ].join(','));
     titles.forEach(splitTitle);
     // A language change replaces the words, so split the titles again
@@ -774,6 +780,77 @@
     clipCard.addEventListener('pointerleave', () => {
       clipImg.style.removeProperty('--px');
       clipImg.style.removeProperty('--py');
+    });
+  }
+
+  // --- Universal Scroll Parallax + Scroll-Velocity Marquee Skew ---
+  if (!reduce) {
+    const heroEl = document.getElementById('hero');
+    const heroInner = heroEl ? heroEl.querySelector('.hero-inner') : null;
+    const stripWrap = heroEl ? heroEl.querySelector('.strip-wrap') : null;
+    const tickerRows = document.querySelector('.ticker-rows');
+    const posterGrid = document.querySelector('.poster-grid');
+
+    let prevScrollY = window.scrollY;
+    let currentSkew = 0;
+    let skewRaf = null;
+
+    const decaySkew = () => {
+      currentSkew *= 0.86;
+      if (Math.abs(currentSkew) < 0.08) currentSkew = 0;
+      if (tickerRows) tickerRows.style.setProperty('--ticker-skew', `${currentSkew.toFixed(2)}deg`);
+      if (currentSkew !== 0) {
+        skewRaf = requestAnimationFrame(decaySkew);
+      } else {
+        skewRaf = null;
+      }
+    };
+
+    const updateKineticScroll = () => {
+      const y = window.scrollY;
+      const vh = window.innerHeight || 800;
+
+      // Scroll velocity skew for marquee rows
+      const dy = y - prevScrollY;
+      prevScrollY = y;
+      const targetSkew = Math.max(-9, Math.min(9, dy * 0.16));
+      if (Math.abs(targetSkew) > Math.abs(currentSkew)) currentSkew = targetSkew;
+      if (tickerRows) tickerRows.style.setProperty('--ticker-skew', `${currentSkew.toFixed(2)}deg`);
+      if (!skewRaf && Math.abs(currentSkew) > 0.1) skewRaf = requestAnimationFrame(decaySkew);
+
+      // Hero layered parallax (works in every browser)
+      if (heroEl && y < vh * 1.4) {
+        const p = Math.min(1, y / vh);
+        if (heroInner) {
+          heroInner.style.setProperty('--hero-py', `${(p * -64).toFixed(1)}px`);
+          heroInner.style.setProperty('--hero-op', String((1 - p * 0.72).toFixed(3)));
+        }
+        if (stripWrap) {
+          stripWrap.style.setProperty('--strip-py', `${(p * -34).toFixed(1)}px`);
+        }
+      }
+
+      // Posters even-column counter-drift parallax
+      if (posterGrid) {
+        const r = posterGrid.getBoundingClientRect();
+        if (r.top < vh && r.bottom > 0) {
+          const prog = (vh - r.top) / (vh + r.height) - 0.5;
+          posterGrid.style.setProperty('--col-shift', `${(prog * 38).toFixed(1)}px`);
+        }
+      }
+    };
+    scrollJobs.push(updateKineticScroll);
+    updateKineticScroll();
+  }
+
+  // --- Cursor-Follow Radial Spotlight on Cards ---
+  if (finePointer && !reduce) {
+    document.querySelectorAll('.env-item, .model, .poster-info').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+        card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+      }, { passive: true });
     });
   }
 })();

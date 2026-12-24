@@ -57,6 +57,20 @@
   window.addEventListener('scroll', onScrollOrResize, { passive: true });
   window.addEventListener('resize', onScrollOrResize, { passive: true });
 
+  // --- Pointer effects: at most once per frame, and never after the pointer has left ---
+  const onPointer = (el, move, leave) => {
+    let frame = 0, last = null;
+    el.addEventListener('pointermove', (e) => {
+      last = e;
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; move(last); });
+    }, { passive: true });
+    el.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (leave) leave();
+    });
+  };
+
   // Show a revealed element, then drop the reveal classes so its own hover effects work again
   // Items that arrive together follow each other in order, whatever the number of columns
   const settle = (el, i = 0) => {
@@ -177,7 +191,6 @@
   const updateScroll = () => {
     updateRoom();
     const y = window.scrollY;
-    if (nav) nav.classList.toggle('scrolled', y > 20);
     if (progressBar && (!hasNativeScrollTimeline || reduce)) {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       progressBar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, y / max)) : 0})`;
@@ -186,12 +199,83 @@
   scrollJobs.push(updateScroll);
   updateScroll();
 
+  // Glass lens under the menu: follows the pointer or focus, then goes back to the current section
+  // Idea from Liquid Dock in Fragma UI (MIT, (c) 2026 Fragma UI contributors), rewritten here
+  const lens = document.querySelector('.nav-lens');
+  let lensHover = null;
+  const moveLens = () => {
+    if (!lens) return;
+    const to = lensHover || navLinks.find((a) => a.classList.contains('is-active'));
+    if (!to) { lens.classList.remove('is-on'); return; }
+    const pad = window.innerWidth <= 640 ? 9 : 13;
+    const wasOn = lens.classList.contains('is-on');
+    if (!wasOn) lens.classList.remove('is-ready');   // appear in place, slide only between links
+    lens.style.width = `${to.offsetWidth + pad * 2}px`;
+    lens.style.transform = `translate(${to.offsetLeft - pad}px, ${to.offsetTop + (to.offsetHeight - 34) / 2}px)`;
+    if (!wasOn) void lens.offsetWidth;
+    lens.classList.add('is-on', 'is-ready');
+  };
+  navLinks.forEach((a) => {
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { lensHover = a; moveLens(); } });
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) { lensHover = a; moveLens(); } });
+    a.addEventListener('blur', () => { lensHover = null; moveLens(); });
+  });
+  const menu = document.querySelector('.nav nav');
+  if (menu) menu.addEventListener('pointerleave', () => { lensHover = null; moveLens(); });
+  document.addEventListener('mh:langchange', moveLens);
+  window.addEventListener('resize', moveLens, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveLens);
+
+  // Helix of artworks: winds down on its own and with the page scroll, only while on screen
+  const ring = document.getElementById('ring-stage');
+  if (ring) {
+    const spin = ring.querySelector('.ring-spin');
+    // two turns need twice the pictures
+    [...spin.children].forEach((card) => spin.append(card.cloneNode(true)));
+    const cards = [...spin.children];
+    cards.forEach((card) => card.append(card.firstElementChild.cloneNode()));
+    const total = cards.length, half = total / 2;
+    let unit = 0, turned = 0, last = 0, frame = 0, held = false, seen = false;
+    const draw = () => {
+      const phase = turned + (reduce ? 0 : window.scrollY / 260);
+      cards.forEach((card, i) => {
+        const u = (((i + phase) % total) + total) % total - half;   // -10 (top) .. 10 (bottom)
+        const angle = -u * 36;
+        const front = (Math.cos(angle * Math.PI / 180) + 1) / 2;
+        const edge = Math.min(1, Math.max(0, (half - Math.abs(u)) / 2.5));
+        card.style.transform = `translateY(${(u * unit * 0.19).toFixed(1)}px) rotateY(${angle.toFixed(2)}deg) translateZ(${(unit * 2.35).toFixed(1)}px)`;
+        // on the pictures, not the card: opacity on the card would flatten its two faces
+        card.style.setProperty('--o', (edge * (0.3 + 0.7 * front)).toFixed(3));
+      });
+    };
+    const tick = (now) => {
+      if (!held && last) turned += Math.min(now - last, 60) / 2600;
+      last = now;
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      cancelAnimationFrame(frame); last = 0;
+      if (seen && !reduce && !document.hidden) frame = requestAnimationFrame(tick);
+    };
+    const size = () => { unit = cards[0].offsetWidth; draw(); };
+    ring.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') held = true; });
+    ring.addEventListener('pointerleave', () => { held = false; });
+    window.addEventListener('resize', size, { passive: true });
+    document.addEventListener('visibilitychange', run);
+    size();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => { seen = en.isIntersecting; run(); }).observe(ring);
+    }
+  }
+
   if ('IntersectionObserver' in window) {
     const spy = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const id = `#${entry.target.id}`;
         navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === id));
+        moveLens();
       });
     }, { rootMargin: '-35% 0px -55% 0px' });
     document.querySelectorAll('#about, #work, #skills, #contact').forEach((s) => spy.observe(s));
@@ -233,14 +317,13 @@
   // --- Hero accordion subtle pointer parallax ---
   if (finePointer && !reduce) {
     document.querySelectorAll('.strip li').forEach((li) => {
-      li.addEventListener('pointermove', (e) => {
+      onPointer(li, (e) => {
         const r = li.getBoundingClientRect();
         const px = ((e.clientX - r.left) / r.width - 0.5) * -14;
         const py = ((e.clientY - r.top) / r.height - 0.5) * -10;
         li.style.setProperty('--px', `${px.toFixed(1)}px`);
         li.style.setProperty('--py', `${py.toFixed(1)}px`);
-      });
-      li.addEventListener('pointerleave', () => {
+      }, () => {
         li.style.setProperty('--px', '0px');
         li.style.setProperty('--py', '0px');
       });
@@ -295,7 +378,7 @@
       });
 
       if (finePointer && !reduce) {
-        btn.addEventListener('pointermove', (e) => {
+        onPointer(btn, (e) => {
           const r = btn.getBoundingClientRect();
           const x = (e.clientX - r.left) / r.width;
           const y = (e.clientY - r.top) / r.height;
@@ -303,8 +386,7 @@
           btn.style.setProperty('--rx', `${((0.5 - y) * 9).toFixed(2)}deg`);
           btn.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
           btn.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
-        });
-        btn.addEventListener('pointerleave', () => {
+        }, () => {
           btn.style.setProperty('--rx', '0deg');
           btn.style.setProperty('--ry', '0deg');
         });
@@ -330,6 +412,7 @@
     if (grid && stageImg && thumbsWrap) {
       const slides = [...grid.querySelectorAll('img')].map((img) => ({
         src: img.getAttribute('src'),
+        small: (img.getAttribute('srcset') || img.getAttribute('src')).split(' ')[0],   // the first copy is the smallest
         alt: img.dataset.capEn || img.getAttribute('alt') || '',
         vi: img.dataset.capVi || ''
       }));
@@ -349,7 +432,8 @@
         b.setAttribute('aria-controls', 'deck-panel');
         b.tabIndex = i === 0 ? 0 : -1;   // one Tab stop; the arrow keys move between slides
         const im = document.createElement('img');
-        im.src = s.src;
+        im.decoding = 'async';
+        im.src = s.small;
         im.alt = '';
         im.loading = 'lazy';
         b.appendChild(im);
@@ -433,49 +517,68 @@
     }
   }
 
-  // --- 05 3D environments: scanline wipe between Final Render and Blender Blockout ---
+  // --- 05 3D environments: drag the handle to compare the final render with the blockout ---
+  // Idea from Iris Compare in Fragma UI (MIT, (c) 2026 Fragma UI contributors), rewritten here
   document.querySelectorAll('.env-item').forEach((item) => {
     const stage = item.querySelector('.env-stage');
+    const split = item.querySelector('.env-split');
+    const range = item.querySelector('.env-range');
     const btns = [...item.querySelectorAll('.mode-switch button')];
-    if (!stage || !btns.length) return;
-    const badge = stage.querySelector('.env-badge');
+    if (!stage || !split || !range) return;
+    const badge = stage.querySelector('.env-badge:not(.is-blockout)');
+    const badgeB = stage.querySelector('.env-badge.is-blockout');
     const layers = { final: stage.querySelector('.env-layer.final'), blockout: stage.querySelector('.env-layer.blockout') };
+    let touched = false;
 
-    const syncBadge = () => {
-      if (!badge) return;
-      badge.textContent = stage.dataset.view === 'blockout'
-        ? (isVi() ? 'KHUNG LÀM VIỆC BLENDER 4.0' : 'BLENDER 4.0 VIEWPORT')
-        : (isVi() ? 'ẢNH HOÀN THIỆN' : 'FINAL TOON RENDER');
-    };
-    const setView = (view, sweep = !reduce) => {
-      if (stage.dataset.view === view) return;
+    const setCut = (value) => {
+      const cut = Math.min(100, Math.max(0, Math.round(value)));
+      const view = cut >= 98 ? 'final' : cut <= 2 ? 'blockout' : 'split';
+      stage.style.setProperty('--cut', `${cut}%`);
       stage.dataset.view = view;
+      range.value = String(cut);
       btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === view)));
-      Object.entries(layers).forEach(([name, layer]) => { if (layer) layer.tabIndex = name === view ? 0 : -1; });
-      syncBadge();
-      if (!sweep) return;
-      stage.classList.remove('sweeping-to-blockout', 'sweeping-to-final');
-      void stage.offsetWidth;
-      stage.classList.add(`sweeping-to-${view}`);
+      layers.final.tabIndex = view === 'blockout' ? -1 : 0;
+      layers.blockout.tabIndex = view === 'final' ? -1 : 0;
+    };
+    const syncText = () => {
+      badge.textContent = isVi() ? 'TOON RENDER HOÀN THIỆN' : 'FINAL TOON RENDER';
+      badgeB.textContent = isVi() ? 'BẢN DỰNG KHỐI' : 'BLENDER BLOCKOUT';
     };
 
-    syncBadge();
-    document.addEventListener('mh:langchange', syncBadge);
-    btns.forEach((btn) => btn.addEventListener('click', () => setView(btn.dataset.mode)));
-    Object.values(layers).forEach((layer) => {
-      if (layer) layer.addEventListener('click', () => enlarge(layer.querySelector('img')));
+    stage.classList.add('is-live');
+    syncText();
+    document.addEventListener('mh:langchange', syncText);
+    btns.forEach((btn) => btn.addEventListener('click', () => { touched = true; setCut(btn.dataset.mode === 'final' ? 100 : 0); }));
+    range.addEventListener('input', () => { touched = true; setCut(Number(range.value)); });
+    Object.values(layers).forEach((layer) => layer.addEventListener('click', () => enlarge(layer.querySelector('img'))));
+
+    let grab = 0;
+    split.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      const r = split.getBoundingClientRect();
+      grab = e.clientX - (r.left + r.width / 2);
+      touched = true;
+      split.setPointerCapture(e.pointerId);
+      stage.classList.add('is-dragging');
+    });
+    split.addEventListener('pointermove', (e) => {
+      if (!split.hasPointerCapture(e.pointerId)) return;
+      const r = stage.getBoundingClientRect();
+      setCut(((e.clientX - grab - r.left) / r.width) * 100);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => {
+      split.addEventListener(type, () => stage.classList.remove('is-dragging'));
     });
 
-    // First time on screen: start from the blockout, then build the final render once
-    if (animate) {
-      new IntersectionObserver((entries, obs) => {
-        if (!entries.some((en) => en.isIntersecting)) return;
-        obs.disconnect();
-        if (stage.dataset.view !== 'final') return;
-        setView('blockout', false);
-        setTimeout(() => setView('final'), 420);
-      }, { threshold: 0.35 }).observe(item);
-    }
+    // First time on screen: start from the blockout, then wipe to a split that invites a drag
+    if (!animate) { setCut(60); return; }
+    new IntersectionObserver((entries, obs) => {
+      if (!entries.some((en) => en.isIntersecting)) return;
+      obs.disconnect();
+      if (touched) return;
+      setCut(0);
+      setTimeout(() => { if (!touched) setCut(60); }, 900);
+    }, { threshold: 0.35 }).observe(item);
   });
 
   // --- 06 From sketch to 3D: the next step wipes across the one before ---
@@ -715,13 +818,12 @@
     // Magnetic pull: free on the big email link, a few pixels at most on the buttons
     const magnet = (sel, kx, ky, maxX = Infinity, maxY = Infinity) => document.querySelectorAll(sel).forEach((el) => {
       const cap = (v, max) => Math.max(-max, Math.min(max, v));
-      el.addEventListener('pointermove', (e) => {
+      onPointer(el, (e) => {
         const r = el.getBoundingClientRect();
         const x = cap((e.clientX - r.left - r.width / 2) * kx, maxX);
         const y = cap((e.clientY - r.top - r.height / 2) * ky, maxY);
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      });
-      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      }, () => { el.style.transform = ''; });
     });
     magnet('.magnetic', 0.08, 0.14);
     magnet('.magnetic-soft', 0.12, 0.16, 5, 4);
@@ -817,12 +919,11 @@
   const clipCard = document.getElementById('clip-card');
   if (clipCard && finePointer && !reduce) {
     const clipImg = clipCard.querySelector('img');
-    clipCard.addEventListener('pointermove', (e) => {
+    onPointer(clipCard, (e) => {
       const r = clipCard.getBoundingClientRect();
       clipImg.style.setProperty('--px', `${((0.5 - (e.clientX - r.left) / r.width) * 5).toFixed(2)}%`);
       clipImg.style.setProperty('--py', `${((0.5 - (e.clientY - r.top) / r.height) * 5).toFixed(2)}%`);
-    }, { passive: true });
-    clipCard.addEventListener('pointerleave', () => {
+    }, () => {
       clipImg.style.removeProperty('--px');
       clipImg.style.removeProperty('--py');
     });
@@ -897,11 +998,11 @@
   // --- Cursor-Follow Radial Spotlight on Cards ---
   if (finePointer && !reduce) {
     document.querySelectorAll('.env-item, .model, .poster-info').forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
+      onPointer(card, (e) => {
         const r = card.getBoundingClientRect();
         card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
         card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
-      }, { passive: true });
+      });
     });
   }
 })();

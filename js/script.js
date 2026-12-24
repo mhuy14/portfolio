@@ -226,31 +226,44 @@
   window.addEventListener('resize', moveLens, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveLens);
 
-  // Helix of artworks: winds down on its own and with the page scroll, only while on screen
+  // Helix of every project: winds down on its own and with the page scroll, only while on screen.
+  // Point at a picture to pick it out; press it and it comes to the middle, then opens at full quality.
+  // The same pictures are in the projects below, so the helix stays out of the Tab order.
   const ring = document.getElementById('ring-stage');
+  const ringBox = document.getElementById('ring-box');
   if (ring) {
     const spin = ring.querySelector('.ring-spin');
-    // two turns need twice the pictures
-    [...spin.children].forEach((card) => spin.append(card.cloneNode(true)));
     const cards = [...spin.children];
-    cards.forEach((card) => card.append(card.firstElementChild.cloneNode()));
-    const total = cards.length, half = total / 2;
-    let unit = 0, turned = 0, last = 0, frame = 0, held = false, seen = false;
-    const draw = () => {
-      const phase = turned + (reduce ? 0 : window.scrollY / 260);
-      cards.forEach((card, i) => {
-        const u = (((i + phase) % total) + total) % total - half;   // -10 (top) .. 10 (bottom)
-        const angle = -u * 36;
-        const front = (Math.cos(angle * Math.PI / 180) + 1) / 2;
-        const edge = Math.min(1, Math.max(0, (half - Math.abs(u)) / 2.5));
-        card.style.transform = `translateY(${(u * unit * 0.19).toFixed(1)}px) rotateY(${angle.toFixed(2)}deg) translateZ(${(unit * 2.35).toFixed(1)}px)`;
-        // on the pictures, not the card: opacity on the card would flatten its two faces
-        card.style.setProperty('--o', (edge * (0.3 + 0.7 * front)).toFixed(3));
-      });
+    cards.forEach((card) => card.append(card.firstElementChild.cloneNode()));   // the same picture on the back
+    const total = cards.length, half = total / 2, step = 720 / total;           // always two turns
+    const lift = cards.map(() => 0);
+    let unit = 0, turned = half, speed = 1, dim = 0, last = 0, frame = 0, seen = false;
+    let picked = null, shown = null;
+
+    // Where a picture sits on the helix right now
+    const pose = (i) => {
+      const phase = turned + (reduce ? 0 : window.scrollY * total / 5200);
+      const u = (((i + phase) % total) + total) % total - half;   // -half (top) .. half (bottom)
+      const angle = -u * step;
+      const front = (Math.cos(angle * Math.PI / 180) + 1) / 2;
+      const edge = Math.min(1, Math.max(reduce ? 0.4 : 0, (half - Math.abs(u)) / (total / 8)));   // standing still, every picture shows
+      return { angle, y: u * unit * 3.8 / total, z: unit * 2.35, see: edge * (0.3 + 0.7 * front) };
     };
+    const draw = () => cards.forEach((card, i) => {
+      const p = pose(i), up = lift[i];
+      card.style.transform = `translateY(${p.y.toFixed(1)}px) rotateY(${p.angle.toFixed(2)}deg) translateZ(${p.z.toFixed(1)}px) scale(${(1 + up * 0.14).toFixed(3)})`;
+      // on the pictures, not the card: opacity on the card would flatten its two faces
+      card.style.setProperty('--o', Math.max(up, p.see * (1 - 0.16 * dim * (1 - up))).toFixed(3));
+      card.style.pointerEvents = p.see < 0.1 ? 'none' : '';
+    });
     const tick = (now) => {
-      if (!held && last) turned += Math.min(now - last, 60) / 2600;
+      const dt = last ? Math.min(now - last, 60) : 0;
+      const ease = 1 - Math.exp(-dt / 110);
       last = now;
+      speed += ((picked || shown ? 0 : 1) - speed) * ease;
+      dim += ((picked ? 1 : 0) - dim) * ease;
+      cards.forEach((card, i) => { lift[i] += ((card === picked ? 1 : 0) - lift[i]) * ease; });
+      turned += dt * speed * total / 52000;
       draw();
       frame = requestAnimationFrame(tick);
     };
@@ -259,15 +272,162 @@
       if (seen && !reduce && !document.hidden) frame = requestAnimationFrame(tick);
     };
     const size = () => { unit = cards[0].offsetWidth; draw(); };
-    ring.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') held = true; });
-    ring.addEventListener('pointerleave', () => { held = false; });
+
+    // The full-quality file is asked for once the pointer rests on a picture, so it is ready by the click
+    const warm = (card) => {
+      if (!card.full) { card.full = new Image(); card.full.src = card.dataset.full; }
+      return card.full;
+    };
+    const pick = (card) => {
+      clearTimeout(pick.off);
+      if (card === picked) return;
+      picked = card;
+      clearTimeout(warm.wait);
+      if (card) warm.wait = setTimeout(warm, 90, card);
+      if (reduce) {
+        dim = card ? 1 : 0;
+        cards.forEach((c, i) => { lift[i] = c === card ? 1 : 0; });
+        draw();
+      }
+    };
+    let mx = -1, my = -1;
+    ring.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || shown) return;
+      if (e.clientX === mx && e.clientY === my) return;   // the page moved, not the hand
+      mx = e.clientX; my = e.clientY;
+      const card = e.target.closest('.ring-card');
+      if (card) pick(card);
+      else if (picked) { clearTimeout(pick.off); pick.off = setTimeout(pick, 160, null); }
+    });
+    ring.addEventListener('pointerdown', (e) => { const card = e.target.closest('.ring-card'); if (card) warm(card); });
+    ring.addEventListener('pointerleave', () => pick(null));
+    ring.addEventListener('dragstart', (e) => e.preventDefault());   // a click with a slight slip is still a click
+    window.addEventListener('scroll', () => { if (picked) pick(null); }, { passive: true });
     window.addEventListener('resize', size, { passive: true });
     document.addEventListener('visibilitychange', run);
     size();
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([en]) => { seen = en.isIntersecting; run(); }).observe(ring);
     }
+
+    // --- From the helix to the middle of the screen, and back ---
+    if (ringBox && typeof ringBox.showModal === 'function' && ringBox.animate) {
+      const fly = ringBox.querySelector('.ring-fly');
+      const low = ringBox.querySelector('.ring-low'), high = ringBox.querySelector('.ring-high');
+      const note = ringBox.querySelector('.lightbox-cap'), closeBtn = ringBox.querySelector('.close');
+      const px = (n) => `${n.toFixed(2)}px`, pc = (n) => `${(n * 100).toFixed(2)}%`;
+      let state = 'shut', now = null, since = 0;
+
+      // The three moments of the flight. The transform lists match, so each moment blends into the next.
+      const plan = (card) => {
+        const i = cards.indexOf(card), p = pose(i), r = ring.getBoundingClientRect();
+        const W = ringBox.clientWidth || window.innerWidth, H = ringBox.clientHeight || window.innerHeight;
+        const [nw, nh] = card.dataset.size.split('x').map(Number);
+        const [cx, cy, cw, ch] = card.dataset.crop.split(' ').map(Number);   // the part of the picture the card shows
+        const fit = Math.min(W * 0.94 / nw, (H - 116) / nh, 1.4);
+        const w = nw * fit, h = nh * fit, x = (W - w) / 2, y = (H - h) / 2 - 8;
+        const ox = (cx + cw / 2) * w, oy = (cy + ch / 2) * h;
+        const sx = r.left + r.width / 2, sy = r.top + r.height / 2;
+        const turn = ((p.angle % 360) + 540) % 360 - 180;
+        const back = Math.abs(turn) > 90;                                    // on the far side the card shows its back
+        const home = back ? Math.sign(turn) * 180 : 0;
+        const at = (dx, dy, rz, rx, ty, ry, tz, k) => `translate3d(${px(dx)}, ${px(dy)}, 0px) rotateZ(${rz}deg) rotateX(${rx}deg) translateY(${px(ty)}) rotateY(${ry.toFixed(2)}deg) translateZ(${px(tz)}) rotateY(${back ? 180 : 0}deg) scale(${k.toFixed(4)})`;
+        return {
+          x, y, w, h, ox, oy, sx, sy, cx, cy, cw, ch, see: Math.max(p.see, lift[i]),
+          inRing: at(sx - x - ox, sy - y - oy, -7, -9, p.y, turn, p.z, unit * (1 + lift[i] * 0.14) / (cw * w)),
+          inMiddle: at(W / 2 - x - ox, H / 2 - y - oy, 0, 0, 0, home, 0, Math.min(0.82, H * 0.5 / (ch * h))),
+          atRest: at(0, 0, 0, 0, 0, home, 0, 1),
+          cut: `inset(${pc(cy)} ${pc(1 - cx - cw)} ${pc(1 - cy - ch)} ${pc(cx)} round ${px(0.09 * cw * w)})`,
+          whole: 'inset(0% 0% 0% 0% round 22px)'
+        };
+      };
+      const lay = (p) => {
+        Object.assign(ringBox.style, { perspective: px(unit * 9), perspectiveOrigin: `${px(p.sx)} ${px(p.sy)}` });
+        Object.assign(fly.style, { left: px(p.x), top: px(p.y), width: px(p.w), height: px(p.h), transformOrigin: `${px(p.ox)} ${px(p.oy)}` });
+        Object.assign(low.style, { left: pc(p.cx), top: pc(p.cy), width: pc(p.cw), height: pc(p.ch) });
+        note.style.top = px(p.y + p.h + 12);
+        Object.assign(closeBtn.style, { right: 'auto', top: px(Math.max(8, p.y - 16)), left: px(Math.min(ringBox.clientWidth - 48, p.x + p.w - 24)) });
+      };
+      const still = () => fly.getAnimations().forEach((a) => a.cancel());
+      const move = (frames, duration, easing) => fly.animate(frames, { duration, easing, fill: 'forwards' }).finished.catch(() => {});
+      const away = () => {   // whatever way the box was closed
+        still();
+        ringBox.classList.remove('is-open', 'is-shutting');
+        fly.classList.remove('is-waiting');
+        high.classList.remove('is-ready');
+        if (shown) shown.style.visibility = '';
+        shown = null; state = 'shut'; last = 0;
+      };
+
+      const open = async (card) => {
+        if (state !== 'shut') return;
+        state = 'opening'; shown = card; since = performance.now();
+        const name = (isVi() && card.dataset.nameVi) || card.dataset.name;
+        low.src = card.firstElementChild.src;
+        high.src = warm(card).src;
+        high.alt = name;
+        note.textContent = name;
+        const ready = high.decode().then(() => { high.classList.add('is-ready'); return true; }, () => false);
+        ringBox.showModal();
+        now = plan(card);
+        lay(now);
+        pick(null);
+        card.style.visibility = 'hidden';
+        if (!reduce) {
+          await move([
+            { transform: now.inRing, clipPath: now.cut, opacity: now.see },
+            { opacity: 1, offset: 0.25 },
+            { transform: now.inMiddle, clipPath: now.cut, opacity: 1 }
+          ], 480, 'cubic-bezier(.5, 0, .2, 1)');
+          if (state !== 'opening') return;
+          const slow = setTimeout(() => fly.classList.add('is-waiting'), 200);
+          const ok = await ready;
+          clearTimeout(slow);
+          fly.classList.remove('is-waiting');
+          if (state !== 'opening') return;
+          if (ok) {
+            await move([{ transform: now.inMiddle, clipPath: now.cut }, { transform: now.atRest, clipPath: now.whole }], 640, 'cubic-bezier(.16, 1, .3, 1)');
+            if (state !== 'opening') return;
+            still();
+          }
+        }
+        state = 'open';
+        ringBox.classList.add('is-open');
+      };
+
+      const shut = async () => {
+        if (state === 'shut' || state === 'shutting') return;
+        const css = getComputedStyle(fly);
+        const from = state === 'open' && !fly.getAnimations().length
+          ? { transform: now.atRest, clipPath: now.whole, opacity: 1 }
+          : { transform: css.transform, clipPath: css.clipPath, opacity: 1 };
+        state = 'shutting';
+        ringBox.classList.remove('is-open');
+        ringBox.classList.add('is-shutting');
+        const r = ring.getBoundingClientRect();
+        if (!reduce && r.bottom > 0 && r.top < window.innerHeight) {
+          const home = plan(shown);
+          await move([from, { opacity: 1, offset: 0.7 }, { transform: home.inRing, clipPath: home.cut, opacity: home.see }], 520, 'cubic-bezier(.5, 0, .2, 1)');
+        }
+        away();
+        ringBox.close();
+      };
+
+      ring.addEventListener('click', (e) => { const card = e.target.closest('.ring-card'); if (card) open(card); });
+      closeBtn.addEventListener('click', shut);
+      // a double click must not open and close it in one go
+      ringBox.addEventListener('click', (e) => { if (e.target === ringBox && performance.now() - since > 450) shut(); });
+      ringBox.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
+      ringBox.addEventListener('close', () => { if (!ringBox.open) away(); });
+      // The page behind stays where it is; two fingers still zoom into the picture
+      ringBox.addEventListener('wheel', (e) => { if (!e.ctrlKey) e.preventDefault(); }, { passive: false });
+      ringBox.addEventListener('touchmove', (e) => { if (e.touches.length < 2) e.preventDefault(); }, { passive: false });
+      window.addEventListener('resize', () => { if (state === 'open') { now = plan(shown); lay(now); } }, { passive: true });
+    } else {
+      ring.addEventListener('click', (e) => { const card = e.target.closest('.ring-card'); if (card) window.open(card.dataset.full, '_blank', 'noopener'); });
+    }
   }
+
 
   if ('IntersectionObserver' in window) {
     const spy = new IntersectionObserver((entries) => {

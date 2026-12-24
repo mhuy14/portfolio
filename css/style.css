@@ -1146,7 +1146,7 @@ body.lang-switching [data-vi] { opacity: 0; }
 .lightbox-cap {
   margin-top: 12px; text-align: center; font-size: 13.5px; color: rgba(243, 239, 231, 0.84);
 }
-.lightbox .close {
+.lightbox .close, .ring-box .close {
   position: absolute; top: -16px; right: -16px; z-index: 2;
   width: 40px; height: 40px; border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -1154,7 +1154,7 @@ body.lang-switching [data-vi] { opacity: 0; }
   cursor: pointer; display: grid; place-items: center;
   transition: background-color .22s ease, transform .28s var(--ease-spring);
 }
-.lightbox .close:hover { background: var(--accent); transform: rotate(90deg); }
+.lightbox .close:hover, .ring-box .close:hover { background: var(--accent); transform: rotate(90deg); }
 
 /* ============================================================
    Scroll-Triggered Motion Reveals
@@ -1533,13 +1533,35 @@ body.lang-switching [data-vi] { opacity: 0; }
 .ring-spin { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateZ(-7deg) rotateX(-9deg); }
 .ring-card {
   position: absolute; width: var(--card); aspect-ratio: 3 / 4; margin: calc(var(--card) * -0.667) 0 0 calc(var(--card) * -0.5);
-  transform-style: preserve-3d;
+  transform-style: preserve-3d; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
 }
 .ring-card img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--card) * 0.09);
   backface-visibility: hidden; -webkit-backface-visibility: hidden; opacity: var(--o, 1);
 }
 .ring-card img + img { transform: rotateY(180deg); }
+
+/* The picture that has left the helix: to the middle of the screen first, then open at full quality */
+.ring-box {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: none; overflow: hidden; -webkit-user-select: none; user-select: none;
+}
+.ring-box::backdrop {
+  background: rgba(10, 9, 8, 0.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: opacity .4s ease;
+}
+@starting-style { .ring-box[open]::backdrop { opacity: 0; } }
+.ring-box.is-shutting::backdrop { opacity: 0; }
+.ring-fly { position: absolute; border-radius: var(--radius-md); outline: 0; }
+.ring-fly img { position: absolute; display: block; }
+.ring-fly.is-waiting { animation: ringWait .7s ease-in-out infinite alternate; }
+@keyframes ringWait { to { filter: brightness(0.7); } }
+.ring-high { inset: 0; width: 100%; height: 100%; border-radius: inherit; opacity: 0; transition: opacity .16s ease; }
+.ring-high.is-ready { opacity: 1; }
+.ring-box.is-open .ring-fly { box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55); }
+.ring-box .lightbox-cap { position: absolute; left: 16px; right: 16px; margin: 0; }
+.ring-box .close, .ring-box .lightbox-cap { opacity: 0; transition: opacity .24s ease, background-color .22s ease, transform .28s var(--ease-spring); }
+.ring-box.is-open .close, .ring-box.is-open .lightbox-cap { opacity: 1; }
 
 /* Top strip holds seven works: below 901px it becomes a grid, the first one two cells wide, so no cell is left empty */
 @media (max-width: 900px) {

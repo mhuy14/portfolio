@@ -72,7 +72,6 @@
   --radius-md: 22px;
   --radius-lg: 36px;
   --ease-expo: cubic-bezier(.16, 1, .3, 1);
-  --ease-quint: cubic-bezier(.22, 1, .36, 1);
   --ease-spring: cubic-bezier(.34, 1.4, .5, 1);
 }
 
@@ -350,9 +349,9 @@ body.lang-switching [data-vi] { opacity: 0; }
 /* Expanding Accordion Showreel Strip */
 .strip-wrap {
   position: relative; z-index: 2;
-  max-width: 1440px; width: 100%; margin: clamp(36px, 5vw, 60px) auto 0;
+  max-width: 1440px; width: 100%; margin: clamp(26px, 2.4vw, 36px) auto 0;
   transform: translate3d(0, var(--strip-py, 0px), 0);
-  will-change: transform; margin-top: clamp(26px, 2.4vw, 36px);
+  will-change: transform;
 }
 .strip-label {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -395,15 +394,6 @@ body.lang-switching [data-vi] { opacity: 0; }
 .strip li:hover .strip-frame img { transform: scale(1.02) translate3d(var(--px, 0px), var(--py, 0px), 0); }
 .strip li:hover .strip-cap { color: var(--ink); }
 .strip li:hover .strip-num { background: var(--accent); color: #fff; }
-
-@media (max-width: 640px) {
-  .strip {
-    display: grid; grid-template-columns: repeat(2, 1fr); height: auto; gap: 12px;
-  }
-  .strip-frame { aspect-ratio: 4 / 3; }
-  .strip:hover li { opacity: 1; }
-  .strip li:hover { flex-grow: 1; }
-}
 
 /* ============================================================
    Dual-Direction Editorial Marquee Ticker
@@ -1105,7 +1095,7 @@ body.lang-switching [data-vi] { opacity: 0; }
 }
 .motion-ask[hidden] { display: none; }
 .motion-yes {
-  border: 0; background: var(--accent); color: #fff;
+  border: 0; background: #c4371a; color: #fff;
   padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
 }
 .motion-no { border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--muted); }
@@ -1420,7 +1410,6 @@ body.lang-switching [data-vi] { opacity: 0; }
   .nav nav { position: static; flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
   .nav nav a { padding: 8px 0; white-space: nowrap; }
   .lang { position: absolute; top: 8px; right: 10px; }
-  .proc-step-badge { white-space: nowrap; }
   .deck-arrow { width: 42px; height: 42px; }
 }
 

@@ -89,26 +89,60 @@
     if (cap) cap.textContent = img.alt || '';
     box.showModal();
   };
+
+  // --- The clip plays here, with sound; the file is only fetched when someone asks for it ---
+  const clipBox = document.getElementById('clip-box');
+  const clipVideo = document.getElementById('clip-video');
+  const clipOpen = document.getElementById('clip-open');
+  if (clipBox && clipVideo && clipOpen && typeof clipBox.showModal === 'function') {
+    clipOpen.addEventListener('click', () => {
+      if (!clipVideo.src) clipVideo.src = clipVideo.dataset.src;
+      clipBox.showModal();
+      const playing = clipVideo.play();
+      if (playing) playing.catch(() => {});   // the browser may ask for one more press on play
+    });
+    clipBox.addEventListener('close', () => clipVideo.pause());
+    clipBox.querySelector('.close').addEventListener('click', () => clipBox.close());
+    clipBox.addEventListener('click', (e) => { if (e.target === clipBox) clipBox.close(); });
+  }
   box.querySelector('.close').addEventListener('click', () => box.close());
   box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('lightbox-frame')) box.close(); });
   document.querySelectorAll('.zoom').forEach((btn) => {
     btn.addEventListener('click', () => enlarge(btn.querySelector('img')));
   });
   document.querySelectorAll('.sheet-btn').forEach((btn) => {
-    btn.addEventListener('click', () => enlarge({ src: btn.dataset.src, alt: btn.dataset.alt || '' }));
+    btn.addEventListener('click', () => enlarge({ src: btn.dataset.src, alt: isVi() ? `Bảng đầy đủ: ${btn.closest('.model').querySelector('h4').textContent}` : btn.dataset.alt || '' }));
   });
 
   // --- Smooth EN / VI switch (fade out -> swap -> fade back in) ---
   const langItems = [...document.querySelectorAll('[data-vi]')];
   langItems.forEach((el) => { el.dataset.en = el.innerHTML; });
   const langBtns = document.querySelectorAll('.lang button');
+  // Picture descriptions, control labels and the tab title follow the language too
+  const altItems = [...document.querySelectorAll('img[data-cap-vi]')];
+  altItems.forEach((img) => { img.dataset.capEn = img.alt; });
+  const labelItems = [...document.querySelectorAll('[data-label-vi]')];
+  labelItems.forEach((el) => { el.dataset.labelEn = el.getAttribute('aria-label'); });
+  const titleEn = document.title;
+  // The block being read stays where it is when the text gets longer or shorter
+  const readingSpot = () => {
+    const line = (document.querySelector('.nav')?.offsetHeight || 60) + 40;
+    const blocks = [...document.querySelectorAll('main section, main article, .env-item, .model, .project-media, .timeline')];
+    const el = blocks.filter((b) => { const q = b.getBoundingClientRect(); return q.top <= line && q.bottom > line; }).pop();
+    return el && window.scrollY > 40 ? { el, top: el.getBoundingClientRect().top } : null;
+  };
   const applyLang = (lang, fade = true) => {
     const swap = () => {
+      const spot = readingSpot();
       langItems.forEach((el) => { el.innerHTML = lang === 'vi' ? el.dataset.vi : el.dataset.en; });
+      altItems.forEach((img) => { img.alt = lang === 'vi' ? img.dataset.capVi : img.dataset.capEn; });
+      labelItems.forEach((el) => el.setAttribute('aria-label', lang === 'vi' ? el.dataset.labelVi : el.dataset.labelEn));
+      document.title = lang === 'vi' ? titleEn.replace('Nguyen Minh Huy', 'Nguyễn Minh Huy') : titleEn;
       document.documentElement.lang = lang;
       langBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
       try { localStorage.setItem('mh-lang', lang); } catch (_) {}
       document.dispatchEvent(new CustomEvent('mh:langchange', { detail: lang }));
+      if (spot) window.scrollBy({ top: spot.el.getBoundingClientRect().top - spot.top, behavior: 'instant' });
     };
     if (!fade || reduce) { swap(); return; }
     document.body.classList.add('lang-switching');
@@ -172,12 +206,15 @@
       if (!target) return;
       e.preventDefault();
       if (id === '#top') {
-        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
         return;
       }
       const navH = nav ? nav.getBoundingClientRect().height + 16 : 72;
-      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - navH);
-      window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+      // Layout position, not the drawn one: a card still waiting for its entrance is shifted by the motion
+      let pos = 0;
+      for (let el = target; el; el = el.offsetParent) pos += el.offsetTop;
+      const top = Math.max(0, pos - navH);
+      window.scrollTo({ top, behavior: reduce ? 'instant' : 'smooth' });
       // Move keyboard focus with the jump, so Tab continues from the section
       if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
@@ -293,7 +330,7 @@
     if (grid && stageImg && thumbsWrap) {
       const slides = [...grid.querySelectorAll('img')].map((img) => ({
         src: img.getAttribute('src'),
-        alt: img.getAttribute('alt') || '',
+        alt: img.dataset.capEn || img.getAttribute('alt') || '',
         vi: img.dataset.capVi || ''
       }));
       const label = (s) => (isVi() && s.vi) || s.alt;
@@ -309,6 +346,8 @@
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-label', `Slide ${i + 1}: ${s.alt}`);
         b.setAttribute('aria-selected', String(i === 0));
+        b.setAttribute('aria-controls', 'deck-panel');
+        b.tabIndex = i === 0 ? 0 : -1;   // one Tab stop; the arrow keys move between slides
         const im = document.createElement('img');
         im.src = s.src;
         im.alt = '';
@@ -333,18 +372,23 @@
         counter.textContent = `${pad(idx + 1)} / ${pad(total)}`;
         caption.textContent = label(s);
         fill.style.transform = `scaleX(${(idx + 1) / total})`;
-        thumbBtns.forEach((b, i) => b.setAttribute('aria-selected', String(i === idx)));
-        thumbBtns[idx].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+        const fromThumbs = thumbsWrap.contains(had);
+        thumbBtns.forEach((b, i) => {
+          b.setAttribute('aria-selected', String(i === idx));
+          b.tabIndex = i === idx ? 0 : -1;
+        });
+        if (fromThumbs) thumbBtns[idx].focus({ preventScroll: true });
+        thumbBtns[idx].scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', inline: 'center', block: 'nearest' });
 
         if (reduce) {
           stageImg.src = s.src;
-          stageImg.alt = s.alt;
+          stageImg.alt = label(s);
           return;
         }
         stageBtn.classList.add('is-swapping');
         setTimeout(() => {
           stageImg.src = s.src;
-          stageImg.alt = s.alt;
+          stageImg.alt = label(s);
           requestAnimationFrame(() => stageBtn.classList.remove('is-swapping'));
         }, 120);
       };
@@ -378,9 +422,10 @@
       document.addEventListener('mh:langchange', () => {
         syncViewLabel();
         caption.textContent = label(slides[idx]);
+        stageImg.alt = label(slides[idx]);
         thumbBtns.forEach((b, i) => b.setAttribute('aria-label', `Slide ${i + 1}: ${label(slides[i])}`));
       });
-      if (isVi()) { syncViewLabel(); caption.textContent = label(slides[0]); }
+      if (isVi()) { syncViewLabel(); caption.textContent = label(slides[0]); stageImg.alt = label(slides[0]); }
 
       // Initialize counter & progress bar accurately from DOM count
       counter.textContent = `01 / ${pad(total)}`;
@@ -806,6 +851,11 @@
       }
     };
 
+    let tickerSeen = true;   // the lean is only worth computing while the band is on screen
+    if (tickerRows && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => { tickerSeen = en.isIntersecting; }).observe(tickerRows);
+    }
+
     const updateKineticScroll = () => {
       const y = window.scrollY;
       const vh = window.innerHeight || 800;
@@ -813,17 +863,18 @@
       // Scroll velocity skew for marquee rows
       const dy = y - prevScrollY;
       prevScrollY = y;
-      const targetSkew = Math.max(-9, Math.min(9, dy * 0.16));
-      if (Math.abs(targetSkew) > Math.abs(currentSkew)) currentSkew = targetSkew;
-      if (tickerRows) tickerRows.style.setProperty('--ticker-skew', `${currentSkew.toFixed(2)}deg`);
-      if (!skewRaf && Math.abs(currentSkew) > 0.1) skewRaf = requestAnimationFrame(decaySkew);
+      if (tickerSeen) {
+        const targetSkew = Math.max(-9, Math.min(9, dy * 0.16));
+        if (Math.abs(targetSkew) > Math.abs(currentSkew)) currentSkew = targetSkew;
+        if (!skewRaf && Math.abs(currentSkew) > 0.1) skewRaf = requestAnimationFrame(decaySkew);
+      }
 
       // Hero layered parallax (works in every browser)
       if (heroEl && y < vh * 1.4) {
         const p = Math.min(1, y / vh);
         if (heroInner) {
           heroInner.style.setProperty('--hero-py', `${(p * -64).toFixed(1)}px`);
-          heroInner.style.setProperty('--hero-op', String((1 - p * 0.72).toFixed(3)));
+          heroInner.style.setProperty('--hero-op', String(vh < 600 ? 1 : (1 - p * 0.72).toFixed(3)));
         }
         if (stripWrap) {
           stripWrap.style.setProperty('--strip-py', `${(p * -34).toFixed(1)}px`);

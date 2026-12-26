@@ -355,13 +355,13 @@ body.lang-switching [data-vi] { opacity: 0; }
    ============================================================ */
 .section {
   max-width: calc(1440px + 2 * var(--pad)); margin: 0 auto;
-  padding: clamp(68px, 9.5vw, 132px) var(--pad);
+  padding: clamp(60px, 8vw, 112px) var(--pad);
 }
 .section-head {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
   flex-wrap: wrap;
   padding-bottom: 24px; border-bottom: 1px solid var(--line);
-  margin-bottom: clamp(44px, 6vw, 84px);
+  margin-bottom: clamp(28px, 3.2vw, 46px);
 }
 .section-head h1, .section-head h2 {
   font-size: clamp(2.4rem, 5.8vw, 5.1rem); line-height: 0.98;
@@ -450,7 +450,7 @@ body.lang-switching [data-vi] { opacity: 0; }
   display: grid;
   grid-template-columns: minmax(280px, 0.37fr) minmax(0, 0.63fr);
   gap: clamp(32px, 5vw, 72px);
-  padding: clamp(52px, 7.5vw, 108px) 0;
+  padding: clamp(40px, 5.2vw, 76px) 0;
   border-bottom: 1px solid var(--line);
   align-items: start;
 }
@@ -884,7 +884,8 @@ body.lang-switching [data-vi] { opacity: 0; }
 /* ============================================================
    Contact — Sculptural Cinema Finale
    ============================================================ */
-.contact { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(48px, 6vw, 88px); }
+#skills { padding-bottom: clamp(24px, 3.2vw, 46px); }
+.contact { padding-top: clamp(40px, 5vw, 72px); padding-bottom: clamp(44px, 5vw, 72px); }
 .contact-chamber {
   padding: clamp(48px, 8vw, 108px) clamp(28px, 5vw, 76px); color: var(--ink);
 }
@@ -1362,7 +1363,7 @@ body.lang-switching [data-vi] { opacity: 0; }
 @media (max-width: 359px) { .nav { padding-inline: 16px; } .nav nav { gap: 4px; } .nav nav a { font-size: 12.5px; } }
 @media (max-width: 300px) { .nav nav a { font-size: 10.5px; } }
 @media (max-width: 640px) { .doors { grid-template-columns: minmax(0, 1fr); } .door { padding: 18px 22px; border-radius: 24px; } }
-.work-page { padding-top: clamp(40px, 5vw, 72px); }
+.work-page { padding-top: clamp(40px, 5vw, 72px); padding-bottom: clamp(36px, 4.4vw, 64px); }
 .work-page .section-head { margin-bottom: 0; }
 .work-page .section-head .env-nav { margin: 0; }
 .work-page :is(#art, #models) { border-bottom: 0; }
@@ -1425,10 +1426,10 @@ body.lang-switching [data-vi] { opacity: 0; }
 /* Room to spare above these on a wide screen: the disc rises like a sun */
 @media (min-width: 961px) {
   .is-cv { --up: 13.5vw; --out-e: min(var(--pad) + 10px, 74px); }
-  .is-skills { --up: 11vw; } .is-contact { --up: 9vw; --out-e: calc(var(--pad) * -.4); }
-  .is-deck { --up: 6.4vw; } .is-a { --up: 5.4vw; } .is-proc { --up: 0px; }
+  .is-skills { --up: 11vw; } .is-contact { --up: 6vw; --out-e: calc(var(--pad) * -.4); }
+  .is-deck { --up: 4.4vw; } .is-a { --up: 4.4vw; } .is-proc { --up: 0px; }
 }
-@media (min-width: 1500px) { .is-cv { --up: 200px; } .is-skills { --up: 170px; } .is-contact { --up: 140px; } }
+@media (min-width: 1500px) { .is-cv { --up: 200px; } .is-skills { --up: 170px; } .is-contact { --up: 90px; } }
 @media (max-width: 960px) { .is-info { margin: 0; } .is-info > .disc { display: none; } }
 @media (min-width: 961px) and (max-width: 1240px) {
   .skills { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -1449,10 +1450,10 @@ body.lang-switching [data-vi] { opacity: 0; }
 .is-dark .skills > .glass:nth-of-type(1), .skills.is-dark > .glass:nth-of-type(1) { --veil: linear-gradient(125deg, rgba(196, 55, 26, .96), rgba(160, 40, 14, .9)); --muted: #fff; }
 @media (min-width: 961px) {
   .is-cv { --out-e: calc(var(--pad) * .75); }
-  .is-skills { --up: 5.5vw; }
+  .is-skills { --up: 2.4vw; }
   .poster-grid > button:nth-child(even) { animation: none; }
 }
-@media (min-width: 1500px) { .is-skills { --up: 80px; } }
+@media (min-width: 1500px) { .is-skills { --up: 36px; } }
 @media (max-width: 640px) {
   .env-badge { display: none; }   /* the switch above already names both views */
   .is-contact { --down: 22px; }

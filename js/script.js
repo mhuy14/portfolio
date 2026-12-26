@@ -239,10 +239,10 @@
   // Glass lens under the menu: follows the pointer or focus, then goes back to the current section
   // Idea from Liquid Dock in Fragma UI (MIT, (c) 2026 Fragma UI contributors), rewritten here
   const lens = document.querySelector('.nav-lens');
-  let lensHover = null;
+  let lensHover = null, lensHold = null;   // lensHold: the button whose menu is open keeps the lens
   const moveLens = () => {
     if (!lens) return;
-    const to = lensHover || navLinks.find((a) => a.classList.contains('is-active'));
+    const to = lensHold || lensHover || navLinks.find((a) => a.classList.contains('is-active'));
     if (!to || !to.offsetWidth) { lens.classList.remove('is-on'); return; }
     const pad = window.innerWidth <= 640 ? 9 : window.innerWidth <= 860 ? 6 : 13;
     const wasOn = lens.classList.contains('is-on');
@@ -263,6 +263,8 @@
     const toggle = (open) => {
       drop.setAttribute('aria-expanded', String(open));
       dropMenu.hidden = !open;
+      lensHold = open ? drop : null;
+      moveLens();
       if (!open) return;
       const room = (dropMenu.offsetParent || nav).clientWidth - dropMenu.offsetWidth - 8;
       dropMenu.style.left = `${Math.max(8, Math.min(room, drop.offsetLeft + drop.offsetWidth / 2 - dropMenu.offsetWidth / 2))}px`;

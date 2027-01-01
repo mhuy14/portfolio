@@ -132,12 +132,6 @@ void main(){vec2 s=vec2(gl_FragCoord.x/O.z,O.y-gl_FragCoord.y/O.z),p=s;p.y+=O.x;
       float gs=dot(le/h,vec2(.8,.6))-x.x*7.-x.y*4.+.35;c+=(.10*smoothstep(.34,0.,abs(gs))+.05*smoothstep(.05,0.,abs(gs-.52)))*(1.-.7*K);
       col=mix(col,c,clamp(.5+d*O.z,0.,1.)*x.w);}}
   col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(col,1.);}`;
-  const GRAIN_V = `attribute vec4 a;uniform vec2 R;uniform float T,pr,t,cs;uniform vec4 rA,rD;uniform sampler2D tA,tD;varying vec4 v;
-void main(){vec2 u=a.xy;float k=smoothstep(a.z*.34,a.z*.34+.66,t),b=sin(3.14159*k);vec2 A=rA.xy+u*rA.zw,D=rD.xy+u*rD.zw,p=mix(A,D,k*k*(3.-2.*k));
-  float w=a.w*6.283;p+=b*(vec2(sin(u.y*7.+w*.35+T*.9)+.55*sin(u.x*13.-T*1.3+w),cos(u.x*8.+w*.35-T*.8)*.8+.5*cos(u.y*12.+T+w))*R.y*.055+vec2(cos(w),sin(w))*R.y*.035*a.z);
-  vec4 c=texture2D(tA,u),d=texture2D(tD,u);v=vec4(mix(c.rgb,d.rgb,smoothstep(.35,.75,k)),mix(c.a,1.,smoothstep(.4,.7,k))*smoothstep(0.,.1,t));v.rgb*=1.+b*.1;
-  gl_PointSize=cs*pr*mix(1.5,1.32+.6*a.w*a.w,smoothstep(0.,.35,b));gl_Position=vec4(p.x/R.x*2.-1.,1.-p.y/R.y*2.,0.,1.);}`, GRAIN_F = `precision mediump float;varying vec4 v;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(v.rgb,v.a*smoothstep(.5,.3,d));}`;
-
   const program = (g, vs, fs) => {
     const make = (type, code) => { const s = g.createShader(type); g.shaderSource(s, code); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; };
     const p = g.createProgram(); g.attachShader(p, make(g.VERTEX_SHADER, vs)); g.attachShader(p, make(g.FRAGMENT_SHADER, fs)); g.bindAttribLocation(p, 0, 'a'); g.linkProgram(p); g.useProgram(p);
@@ -229,7 +223,7 @@ void main(){vec2 u=a.xy;float k=smoothstep(a.z*.34,a.z*.34+.66,t),b=sin(3.14159*
       let x = q.left + q.width / 2, y = q.top + q.height / 2, r = q.width / 2; const sky = d.classList.contains('sky'), other = !!d.closest('.is-b, .is-c'), first = intro < 1 && n < 2;
       if (first) { const R1 = sky ? r : Math.min(V, H) * 0.27, x1 = sky ? x : V / 2, y1 = H + (sky ? r * 2 : R1 * 0.72), top1 = Math.min(y, H * 0.5) - H * 0.06, b = go; if (sky) { x = mix(x1, x, e2); y = mix(y1, y, e2); } else { const c = clamp(b), yy = (1 - c) * (1 - c) * y1 + 2 * (1 - c) * c * top1 + c * c * y; x = mix(x1, x, e2); y = yy; } r = mix(R1, r, e2); } else if (!seen(q, 120)) return;
       const light = sky ? (night > 0.5 && !other ? [0.342, -0.94] : [-0.342, 0.94]) : (other ? [-0.342, -0.94] : [0.342, 0.94]);
-      if (D.length < ND) { D.push([x + mx * (sky ? -9 : 12), y + my * (sky ? -7 : 9), r, sky ? 1 : 0]); E.push([...light, opening ? Math.max(0, 1 - (performance.now() - opening.t) / 240) : 1, other ? 1 : 0]); }
+      if (D.length < ND) { D.push([x + mx * (sky ? -9 : 12), y + my * (sky ? -7 : 9), r, sky ? 1 : 0]); E.push([...light, opening ? clamp(1 - (performance.now() - opening.t) / 240) : 1, other ? 1 : 0]); }
     });
     const P = [], Q = []; let busy = false;
     panes.forEach((e) => {
@@ -250,7 +244,7 @@ void main(){vec2 u=a.xy;float k=smoothstep(a.z*.34,a.z*.34+.66,t),b=sin(3.14159*
         tilt[k][0] = mix(tilt[k][0], wx, soft); tilt[k][1] = mix(tilt[k][1], wy, soft); pop[k] = mix(pop[k], near ? 1 : 0, soft);
         if (Math.abs(tilt[k][0] - wx) + Math.abs(tilt[k][1] - wy) > 0.003) busy = true;
         const z = 1 + pop[k] * 0.025; s = [q.left + q.width / 2 + slide, q.top + q.height / 2 - pop[k] * 6, q.width / 2 * z, q.height / 2 * z];
-        x = [tilt[k][0], tilt[k][1], 1, opening ? (opening.a === a ? 1 - ease(20, 170, opening.go ? performance.now() - opening.go : 0) : Math.max(0, 1 - (performance.now() - opening.t) / 200)) : 1]; if (opening) busy = true; x[3] *= fade * fade * (3 - 2 * fade);
+        x = [tilt[k][0], tilt[k][1], 1, opening ? clamp(1 - (performance.now() - opening.t) / 200) : 1]; if (opening) busy = true; x[3] *= fade * fade * (3 - 2 * fade);
         if (intro < 1) { const e = ease(0.3, 0.54, intro); x[3] *= e; s[1] += (1 - e) * 26; }
         drawn[k] = { left: s[0] - s[2] * x[2], top: s[1] - s[3], width: s[2] * 2 * x[2], height: s[3] * 2 };
       }
@@ -286,45 +280,42 @@ void main(){vec2 u=a.xy;float k=smoothstep(a.z*.34,a.z*.34+.66,t),b=sin(3.14159*
   };
   turn = (d) => { if (opening) return; if (dead) plainTurn(d); else if (turned < 9) { pend += d; label(); } else flip(d); };
 
-  // ---------- opening a work: the block breaks into grains, and they settle into the full picture
+  // ---------- opening a work: its picture grows while the page steps back. A poster lands exactly where the pop-up shows it
   let bail = 0;
   const restore = () => {   // back from the project page, or the project page never came
-    clearTimeout(bail); try { sessionStorage.removeItem('mh-open'); } catch (_) {}
-    if (opening) { const x = opening.g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
-    opening = null; turned = 9; pend = 0; root.classList.remove('is-opening'); $$('.scatter, .scatter-veil').forEach((x) => x.remove()); if (works.length) { putSet(); label(); } wake(1);
+    clearTimeout(bail); try { ['mh-open', 'mh-pic'].forEach((k) => sessionStorage.removeItem(k)); } catch (_) {}
+    opening = null; turned = 9; pend = 0; root.classList.remove('is-opening'); $$('.open-pic, .open-veil').forEach((x) => x.remove()); if (works.length) { putSet(); label(); } wake(1);
   };
-  const scatter = (a, href) => {
-    const c = cast.get(a), layer = document.createElement('canvas'); layer.className = 'scatter'; layer.setAttribute('aria-hidden', 'true');
-    const g = c && layer.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: false }); if (!g) return false;
-    const k = Math.min(devicePixelRatio || 1, 1.5), full = new Image(), W = V, T = innerHeight; let ready = false;
-    if (strip()) { const q = $('img', a).getBoundingClientRect(), B = q.width / q.height, w = Math.min(1, B / c.A), h = Math.min(1, c.A / B), p = place(a); c.crop = [(1 - w) * p[0], (1 - h) * p[1], w, h]; }   // cut as the page cuts it
-    opening = { a, t: performance.now(), g }; root.classList.add('is-opening'); document.body.append(layer); layer.width = W * k; layer.height = T * k; layer.style.width = `${W}px`; layer.style.height = `${T}px`;
-    const go = () => {
-      const q = (!strip() && drawn[works.indexOf(a) % SET]) || $('img', a).getBoundingClientRect(), img = ready ? full : c.o, iw = img.naturalWidth, ih = img.naturalHeight, s = Math.min(W * 0.84 / iw, T * 0.74 / ih), w = iw * s, h = ih * s, x = (W - w) / 2, y = (T - h) / 2 + 24;
-      const shrink = (i, sx, sy, sw, sh) => { const o = document.createElement('canvas'); o.width = 512; o.height = 512; o.getContext('2d').drawImage(i, sx, sy, sw, sh, 0, 0, 512, 512); return o; };
-      const u = program(g, GRAIN_V, GRAIN_F), cols = W < 800 ? 120 : 220, rows = W < 800 ? 110 : 170, n = cols * rows, pts = new Float32Array(n * 4);
-      for (let i = 0; i < n; i += 1) { pts[i * 4] = (i % cols + 0.5) / cols; pts[i * 4 + 1] = (Math.floor(i / cols) + 0.5) / rows; pts[i * 4 + 2] = Math.random(); pts[i * 4 + 3] = Math.random(); }
-      g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, pts, g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0);
-      texture(g, 0, shrink(c.o, c.crop[0] * c.o.naturalWidth, c.crop[1] * c.o.naturalHeight, c.crop[2] * c.o.naturalWidth, c.crop[3] * c.o.naturalHeight)); texture(g, 1, shrink(img, 0, 0, iw, ih)); g.uniform1i(u('tA'), 0); g.uniform1i(u('tD'), 1);
-      g.viewport(0, 0, layer.width, layer.height); g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA);
-      const veil = new Image(); veil.className = 'scatter-veil'; veil.src = img.src; veil.alt = ''; Object.assign(veil.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); document.body.append(veil);
-      const t0 = performance.now(); let done = false; opening.go = t0; wake(3);
-      const tick = (now) => {
-        if (!opening || opening.g !== g) return;
-        const o = Math.min(1, (now - t0) / 600), t = ease(0, 1, o) * 0.5 + o * 0.5; g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-        g.uniform2f(u('R'), W, T); g.uniform1f(u('T'), o * 1.5); g.uniform1f(u('pr'), k); g.uniform1f(u('t'), t); g.uniform4f(u('rA'), q.left, q.top, q.width, q.height); g.uniform4f(u('rD'), x, y, w, h);
-        g.uniform1f(u('cs'), mix(Math.max(q.width / cols, q.height / rows), Math.max(w / cols, h / rows), clamp(t * 1.4 - 0.2))); g.drawArrays(g.POINTS, 0, n); veil.style.opacity = ease(0.72, 0.96, o);
-        if (o < 1) requestAnimationFrame(tick); else if (!done) { done = true; try { sessionStorage.setItem('mh-open', '1'); } catch (_) {} location.href = href; bail = setTimeout(restore, 8000); }
-      };
-      requestAnimationFrame(tick);
-    };
-    full.src = a.dataset.full; const wait = new Promise((r) => { setTimeout(r, 120); }); Promise.race([full.decode().then(() => { ready = true; }).catch(() => {}), wait]).then(() => { try { go(); } catch (_) { location.href = href; } });
-    return true;
+  const landing = (r) => {   // the picture's place in the poster pop-up (css/pages-graphic.css), for a picture of ratio r. The wide pop-up hides the scrollbar, so it stands in the full window width
+    const W = innerWidth, T = innerHeight, fit = (x, y, w, h) => { const k = Math.min(w, h * r); return [x + (w - k) / 2, y + (h - k / r) / 2, k, k / r]; };
+    if (W < 961) return fit(12, 60, root.clientWidth - 24, Math.min((root.clientWidth - 24) / r, T * 0.72));
+    const w = Math.min(1120, W * 0.94), h = Math.min(780, T * 0.9); return fit((W - w) / 2 + 20, (T - h) / 2 + 20, w * 0.64 - 40, h - 40);
+  };
+  const copyOf = (img, [, , w, h]) => {   // a copy small enough to carry to the next page, so the picture is there in its very first frame
+    try { const k = Math.min(devicePixelRatio || 1, 2), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.86); } catch (_) { return img.currentSrc || img.src; }
+  };
+  const grow = async (a, href) => {
+    const i = $('img', a), q = i.getBoundingClientRect(), poster = /[?]poster=/.test(href), full = new Image(), pic = new Image();
+    opening = { a, t: 1e12 };   // the page starts to step back once the picture is ready to move
+    full.src = a.dataset.full;
+    const ready = await Promise.race([full.decode().then(() => true, () => false), new Promise((r) => { setTimeout(r, 120); })]), use = ready ? full : i;
+    if (!opening) return;
+    if (!use.naturalWidth) { opening = null; location.href = href; return; }   // no picture yet on a slow line: go straight there
+    const r = use.naturalWidth / use.naturalHeight, to = poster ? landing(r) : [q.left - q.width * 0.03, q.top - q.height * 0.03, q.width * 1.06, q.height * 1.06];
+    const box = (x, y, w, h) => ({ left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    pic.className = 'open-pic'; pic.alt = ''; pic.src = use.currentSrc || use.src; pic.style.objectPosition = getComputedStyle(i).objectPosition; Object.assign(pic.style, box(q.left, q.top, q.width, q.height));
+    const veil = document.createElement('div'); veil.className = 'open-veil'; if (poster) document.body.append(veil); else root.classList.add('is-opening');
+    document.body.append(pic); opening.t = performance.now(); wake(1);
+    const time = { duration: poster ? 260 : 200, easing: 'cubic-bezier(.3, 0, .15, 1)', fill: 'forwards' };
+    if (poster) veil.animate([{ opacity: 0 }, { opacity: 1 }], time);
+    await pic.animate([{ ...box(q.left, q.top, q.width, q.height), borderRadius: '24px', opacity: 1 }, { ...box(...to), borderRadius: poster ? '0px' : '24px', opacity: poster ? 1 : 0 }], time).finished;
+    try { sessionStorage.setItem('mh-open', '1'); if (poster) sessionStorage.setItem('mh-pic', JSON.stringify([copyOf(use, to), ...to])); } catch (_) {}
+    location.href = href; bail = setTimeout(restore, 8000);
   };
   works.forEach((a) => a.addEventListener('click', (e) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (opening) { e.preventDefault(); return; }
-    if (scatter(a, a.getAttribute('href'))) e.preventDefault();
+    e.preventDefault(); const href = a.getAttribute('href'); grow(a, href).catch(() => { location.href = href; });
   }));
   addEventListener('pageshow', (e) => { if (e.persisted && opening) restore(); wake(1); });
   works.forEach((a) => ['pointerenter', 'focus'].forEach((t) => a.addEventListener(t, () => { if (a.dataset.full && cast.has(a)) new Image().src = a.dataset.full; }, { once: true })));   // the full picture is ready before the click

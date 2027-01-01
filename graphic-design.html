@@ -23,6 +23,17 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/pages-graphic.css">
+  <script>
+    // Coming from a poster on the home page: keep its picture on screen until the pop-up is ready
+    try {
+      const pic = JSON.parse(sessionStorage.getItem('mh-pic')); sessionStorage.removeItem('mh-pic');
+      if (pic && /[?&]poster=/.test(location.search)) {
+        const img = new Image(); img.className = 'open-pic'; img.alt = ''; img.decoding = 'sync'; img.src = pic[0];
+        ['left', 'top', 'width', 'height'].forEach((n, i) => { img.style[n] = `${pic[i + 1]}px`; });
+        document.documentElement.classList.add('poster-in'); document.documentElement.append(img);
+      }
+    } catch (_) {}
+  </script>
 </head>
 <body>
   <a class="skip" href="#work" data-vi="Đến phần dự án">Skip to work</a>
@@ -48,8 +59,8 @@
       <a href="index.html#skills" data-vi="Kỹ năng">Skills</a>
       <a href="index.html#contact" data-vi="Liên hệ">Contact</a>
       <span class="nav-lens" aria-hidden="true"></span>
-    <button type="button" class="sound-btn" id="sound-btn" aria-pressed="false" aria-label="Music and click sounds" title="Music and click sounds" data-label-vi="Nhạc nền và tiếng bấm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path class="wave" d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="mute" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button>
-    <button type="button" class="sound-btn motion-toggle" id="motion-btn" title="Motion" aria-pressed="true" aria-label="Motion" data-label-vi="Chuyển động"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="wave" d="M3.5 9.2c2.8-3 5.6-3 8.5 0s5.7 3 8.5 0"/><path class="wave" d="M3.5 15.2c2.8-3 5.6-3 8.5 0s5.7 3 8.5 0"/><path class="mute" d="M5 20 19 4"/></svg></button>
+    <button type="button" class="sound-btn" id="sound-btn" aria-pressed="false" aria-label="Music and click sounds" data-label-vi="Nhạc nền và tiếng bấm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path class="wave" d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="mute" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button>
+    <button type="button" class="sound-btn motion-toggle" id="motion-btn" aria-pressed="true" aria-label="Motion" data-label-vi="Chuyển động"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="wave" d="M3.5 9.2c2.8-3 5.6-3 8.5 0s5.7 3 8.5 0"/><path class="wave" d="M3.5 15.2c2.8-3 5.6-3 8.5 0s5.7 3 8.5 0"/><path class="mute" d="M5 20 19 4"/></svg></button>
     <span class="lang" role="group" aria-label="Language" data-label-vi="Ngôn ngữ">
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
         <button type="button" data-lang="vi" aria-pressed="false">VI</button>
@@ -289,7 +300,7 @@
             </dl>
           </div>
           <div class="poster-panel" data-panel="just-do-it" hidden>
-            <h3 id="t-just-do-it"><span data-vi="Nike “Just do it”">Nike “Just do it”</span> <small data-vi="Poster concept">Concept poster</small></h3>
+            <h3 id="t-just-do-it"><span data-vi="Just Do It">Just Do It</span> <small data-vi="Poster concept">Concept poster</small></h3>
             <dl class="case">
               <dt data-vi="Brief">Brief</dt><dd data-vi="Bài tập concept xoay quanh slogan “Just do it” cho mạng xã hội và ngoài trời.">Concept study around Nike’s “Just do it” line for social and street display.</dd>
               <dt data-vi="Concept">Idea</dt><dd data-vi="Cầu thủ lao xuyên qua dòng chữ, chỗ ở trước, chỗ ở sau. Chữ nghiêng, tràn ra mép, nét viền lặp lại phía sau cho có đà. Nền là một quả bóng rổ phóng to hết khổ.">A basketball player leaps through the words, in front of some letters and behind others. The type is tilted, runs off the edges and leaves repeated outlines behind it for speed. The background is one giant basketball.</dd>

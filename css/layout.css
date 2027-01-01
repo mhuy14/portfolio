@@ -71,22 +71,25 @@
   .work-next .door { padding: 26px 34px; }
 }
 
-/* About: the title, then the record as one wide block: two columns of work and study, the awards under them */
+/* About: the title, then the record as one wide block: work on the left, study on the right, the awards under them */
 .about-sec { padding-bottom: 0; padding-top: clamp(56px, 7vw, 100px); }
 @media (min-width: 961px) {
   .about h2 { font-size: calc(72 * var(--u)); margin-bottom: 34px; }
-  .about-right { padding: 20px 40px 26px; }
-  .about-right :is(.timeline, .awards) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
+  .about-right { padding: 32px 40px 26px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; grid-template-rows: auto auto auto auto; }
+  .about-right .sub { grid-row: 1; margin: 0; } .about-right .timeline { grid-row: 2; }
+  .about-right .edu-title { grid-column: 2; } .about-right .edu-title + .timeline { grid-column: 2; }
+  .about-right .awards { grid-area: 4 / 1 / 5 / 3; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
   .about-right .timeline li { grid-template-columns: calc(206 * var(--u)) minmax(0, 1fr); gap: 20px; padding: 20px 0; }
-  .about-right .timeline li:nth-last-child(-n+2) { border-bottom: 0; }
   .about-right .timeline li > span { font-family: var(--font-title); font-size: calc(21 * var(--u)); letter-spacing: -.02em; color: var(--ink); padding: 0; line-height: 1.2; }
   .about-right .timeline p b { font-size: 18px; }
   .about-right .tl-note { font-size: 14.5px; text-wrap: balance; }
   .about-right .awards li { flex-direction: column; gap: 2px; border: 0; }
   .about-right .awards li span { text-align: left; }
-  .about-right .awards-title { margin-top: 10px; }
+  .about-right .awards-title { grid-area: 3 / 1 / 4 / 3; margin-top: 10px; }
   .is-cv { --er: calc(150 * var(--u)); --up: calc(84 * var(--u)) !important; margin: 0 !important; }
 }
+
+@media (max-width: 960px) { .about-right .edu-title { margin-top: 28px; } }
 
 /* Skills: the title and the main skill interlock, like the headline and the tall block above */
 #skills .section-head { border: 0; margin: 0; padding: 0; }

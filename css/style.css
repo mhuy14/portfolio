@@ -1552,8 +1552,8 @@ main, .nav { transition: opacity .35s ease; }
 .lens-wait :is(main, .nav) { opacity: 0; transition: none; }
 .lens-wait .hero h1 .line-inner { animation-play-state: paused; }
 /* Opening a work */
-.scatter { position: fixed; inset: 0; z-index: 80; width: 100%; height: 100%; pointer-events: none; }
-.scatter-veil { position: fixed; z-index: 81; max-width: none; opacity: 0; pointer-events: none; }
+.open-pic { position: fixed; z-index: 81; max-width: none; object-fit: cover; pointer-events: none; }
+.open-veil { position: fixed; inset: 0; z-index: 80; background: rgba(14, 12, 11, .82); opacity: 0; }
 .is-opening :is(main, .nav, .foot) { opacity: 0; pointer-events: none; transition: opacity .18s ease; }
 @media print { .lens, .best-nav { display: none !important; } .best.is-cast img { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) { .has-lens .best:not([hidden]) :is(b, small) { animation: bestIn .42s ease both; } @keyframes bestIn { from { opacity: 0; transform: translateX(14px); } } }

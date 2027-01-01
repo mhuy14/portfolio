@@ -1,5 +1,5 @@
-/* Sound: a quiet pad and water-drop effects, all made in the browser (no audio files).
-   Off until the visitor turns it on; the choice is kept while they move between the pages. */
+/* Sound: felt piano over a thin pad, and short notes on soft wood, all made in the browser (no audio files).
+   Where the page turns dark the music gains a warm electric piano. Off until the visitor turns it on; the choice is kept between the pages. */
 (() => {
   const btn = document.getElementById('sound-btn');
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -10,77 +10,102 @@
     get: () => { try { return localStorage.getItem('mh-sound'); } catch (_) { return null; } },
     set: (v) => { try { localStorage.setItem('mh-sound', v); } catch (_) {} },
   };
-  const SCALE = [523.25, 587.33, 659.25, 783.99, 880];            // C major pentatonic: any two notes fit together
-  const CHORDS = [[130.81, 196, 246.94, 329.63], [110, 164.81, 261.63, 392], [87.31, 174.61, 220, 329.63], [98, 146.83, 246.94, 293.66]];
-  const BAR = 11;                                                 // seconds per chord
-  const LEVEL = { pad: 0.5, fx: 0.55 };
-  let on = false, ctx, out, pad, fx, room, barTimer, dripTimer, bar = 0, quiet = false, off;
+  const root = document.documentElement;
+  const CHORDS = [[130.81, 196, 246.94, 329.63, 293.66], [110, 164.81, 261.63, 392, 246.94], [87.31, 174.61, 220, 329.63, 392], [98, 146.83, 246.94, 293.66, 440]];
+  const BEAT = 0.9, BAR = BEAT * 8;                               // seconds
+  const LEVEL = { all: 0.9, fx: 0.8, day: 1.1, dusk: 0.75, night: 0.95 };
+  let on = false, ctx, out, fx, day, night, room, noise, barTimer, bar = 0, chord = CHORDS[0], quiet = false, off;
+  const isDark = () => root.classList.contains('is-dusk') || root.classList.contains('is-dark');
 
   // The whole instrument for one audio context
   const build = (c) => {
     out = c.createGain(); out.gain.value = 0;
-    const limit = c.createDynamicsCompressor(); limit.threshold.value = -14; limit.ratio.value = 6;
-    out.connect(limit).connect(c.destination);
-    // A soft room, drawn as fading noise
-    const len = Math.round(c.sampleRate * 2.6), ir = c.createBuffer(2, len, c.sampleRate);
-    for (let ch = 0; ch < 2; ch += 1) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3; }
+    const top = c.createBiquadFilter(); top.type = 'lowpass'; top.frequency.value = 7000; top.Q.value = 0.3;
+    const limit = c.createDynamicsCompressor(); limit.threshold.value = -12; limit.ratio.value = 4;
+    out.connect(top).connect(limit).connect(c.destination);
+    const rate = c.sampleRate, len = rate * 2, ir = c.createBuffer(2, len, rate);      // a soft room, drawn as fading noise
+    for (let ch = 0; ch < 2; ch += 1) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.5; }
     room = c.createConvolver(); room.buffer = ir;
-    const wet = c.createGain(); wet.gain.value = 0.32; room.connect(wet).connect(out);
-    pad = c.createGain(); pad.gain.value = LEVEL.pad;
-    const soft = c.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 780; soft.Q.value = 0.3;
-    pad.connect(soft); soft.connect(out); soft.connect(room);
-    fx = c.createGain(); fx.gain.value = LEVEL.fx; fx.connect(out); fx.connect(room);
+    const wet = c.createGain(); wet.gain.value = 0.26; room.connect(wet).connect(out);
+    noise = c.createBuffer(1, len, rate); const n = noise.getChannelData(0); for (let i = 0; i < len; i += 1) n[i] = Math.random() * 2 - 1;
+    const bus = (g) => { const b = c.createGain(); b.gain.value = g; b.connect(out); b.connect(room); return b; };
+    fx = c.createGain(); fx.gain.value = LEVEL.fx; fx.connect(top); fx.connect(room);   // not through the music's fade, so a pop-up can sound as soon as a page opens
+    day = bus(isDark() ? LEVEL.dusk : LEVEL.day); night = bus(isDark() ? LEVEL.night : 0);
   };
 
-  const pads = new Set();
-  const chord = (c, notes, t) => notes.forEach((f, i) => {
-    [-3, 3].forEach((cents) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = i > 1 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = cents;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.075 / (1 + i * 0.35), t + 4.5);
-      g.gain.setValueAtTime(0.075 / (1 + i * 0.35), t + BAR - 1);
-      g.gain.linearRampToValueAtTime(0, t + BAR + 4);
-      o.connect(g).connect(pad); o.start(t); o.stop(t + BAR + 4.1);
-      pads.add(o); o.onended = () => pads.delete(o);
-    });
-  });
-  // One water drop: the pitch jumps up as the bubble closes
-  const drop = (c, t, f, gain, dur = 0.16) => {
-    const o = c.createOscillator(), g = c.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(f * 0.55, t); o.frequency.exponentialRampToValueAtTime(f, t + dur * 0.45);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(fx); o.start(t); o.stop(t + dur + 0.02);
+  // ---------- voices
+  const live = new Set();   // the music that is sounding or waiting, so it can be stopped at once
+  const run = (src, t, d, music) => { src.start(t); src.stop(t + d); if (music) { live.add(src); src.addEventListener('ended', () => live.delete(src)); } };
+  const tone = (t, f, d, g, { type = 'sine', attack = 0.006, from = f, bend = 0.45, low = 0, to = fx } = {}) => {
+    const o = ctx.createOscillator(), e = ctx.createGain(); let end = o;
+    o.type = type; o.frequency.setValueAtTime(from, t); if (from !== f) o.frequency.exponentialRampToValueAtTime(f, t + d * bend);
+    e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + attack); e.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    if (low) { end = ctx.createBiquadFilter(); end.type = 'lowpass'; end.frequency.value = low; o.connect(end); }
+    end.connect(e).connect(to); run(o, t, d + 0.03, to !== fx);
   };
-  const note = () => SCALE[Math.floor(Math.random() * SCALE.length)];
+  const air = (t, d, g, from, to, bus = fx) => {
+    const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), e = ctx.createGain();
+    s.buffer = noise; b.type = 'bandpass'; b.Q.value = 0.6; b.frequency.setValueAtTime(from, t); b.frequency.linearRampToValueAtTime(to, t + d);
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + d * 0.45); e.gain.linearRampToValueAtTime(0, t + d);
+    s.connect(b).connect(e).connect(bus); run(s, t, d + 0.02, bus !== fx);
+  };
+  const wood = (t, f, g, d = 0.17) => { tone(t, f, d, g, { attack: 0.003, low: 3600 }); tone(t, f * 3.98, 0.045, g * 0.11, { attack: 0.002 }); };
+  const felt = (t, f, g) => { tone(t, f, 3, g, { type: 'triangle', attack: 0.014, low: 1100, to: day }); tone(t, f * 2, 1.5, g * 0.22, { attack: 0.01, to: day }); air(t, 0.03, g * 0.12, 700, 500, day); };
+  const pad = (t, notes) => notes.forEach((f, i) => [-3, 3].forEach((cents) => {
+    const o = ctx.createOscillator(), e = ctx.createGain(), g = 0.02 / (1 + i * 0.35);
+    o.frequency.value = f; o.detune.value = cents;
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + 2); e.gain.setValueAtTime(g, t + BAR - 0.5); e.gain.linearRampToValueAtTime(0, t + BAR + 2);
+    o.connect(e).connect(day); run(o, t, BAR + 2.1, true);
+  }));
+  const keys = (t, f, g) => {   // electric piano: one wave bends the other
+    const o = ctx.createOscillator(), m = ctx.createOscillator(), i = ctx.createGain(), e = ctx.createGain(), d = BEAT * 7.4;
+    o.frequency.value = f; m.frequency.value = f * 2; i.gain.setValueAtTime(f * 0.9, t); i.gain.exponentialRampToValueAtTime(f * 0.12, t + 0.9); m.connect(i).connect(o.frequency);
+    e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.02); e.gain.exponentialRampToValueAtTime(g * 0.3, t + d * 0.6); e.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(e).connect(night); run(o, t, d, true); run(m, t, d, true);
+  };
+
+  // ---------- what each action sounds like: always notes of the chord that is playing
+  const near = (i, low = 523) => { let f = chord[i]; while (f < low) f *= 2; while (f >= low * 2) f /= 2; return f; };
   const play = {
-    hover: (c, t) => drop(c, t, 1760, 0.035, 0.06),
-    tap: (c, t) => drop(c, t, note(), 0.3),
-    slide: (c, t, v = 0.5) => drop(c, t, 600 + v * 900, 0.05, 0.07),
-    open: (c, t) => [0, 2, 4].forEach((i, k) => drop(c, t + k * 0.07, SCALE[i], 0.2, 0.24)),
-    close: (c, t) => [3, 0].forEach((i, k) => drop(c, t + k * 0.08, SCALE[i] / 2, 0.22, 0.22)),
-    drip: (c, t) => drop(c, t, note() * (Math.random() < 0.5 ? 1 : 2), 0.045, 0.3),
+    hover: (t) => tone(t, near(2, 784), 0.032, 0.03, { attack: 0.004 }),
+    tap: (t) => wood(t, near(Math.floor(Math.random() * 3)), 0.24),
+    next: (t) => { wood(t, near(1), 0.19); wood(t + 0.085, near(2, 660), 0.2); },
+    slide: (t, v = 0.5) => tone(t, near(0, 392) * 2 ** v, 0.05, 0.05, { attack: 0.004 }),
+    open: (t) => { const f = near(0, 340); air(t, 0.17, 0.1, 420, 1150); wood(t + 0.09, f, 0.2, 0.22); wood(t + 0.235, f * 1.5, 0.24, 0.34); },   // the second note falls as the picture lands
+    leave: (t) => { air(t, 0.17, 0.1, 420, 1150); wood(t + 0.06, near(0, 340), 0.2, 0.15); },   // a card on the home page: short, because the page is about to change
+    land: (t) => wood(t, near(0, 340) * 1.5, 0.24, 0.34),                                              // its second note, when the pop-up is there
+    close: (t) => { const f = near(0, 196); tone(t, f, 0.15, 0.2, { from: f * 1.5, bend: 0.7, low: 1400 }); wood(t + 0.03, f * 2, 0.1, 0.14); },
   };
-  const fire = (name, v) => { if (on && !quiet && ctx && ctx.state === 'running') play[name](ctx, ctx.currentTime + 0.005, v); };
+  const fire = (name, v) => { if (on && !quiet && ctx && ctx.state === 'running') play[name](ctx.currentTime + 0.005, v); };
 
-  const nextBar = () => { chord(ctx, CHORDS[bar % CHORDS.length], ctx.currentTime + 0.05); bar += 1; barTimer = setTimeout(nextBar, BAR * 1000); };
-  const nextDrip = () => { dripTimer = setTimeout(() => { fire('drip'); nextDrip(); }, 2600 + Math.random() * 5200); };
-  const fade = (to, s) => { const g = out.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + s); };
+  // ---------- music
+  const nextBar = () => {
+    const t = ctx.currentTime + 0.06, notes = CHORDS[bar % CHORDS.length]; chord = notes; bar += 1;
+    pad(t, notes.slice(0, 3)); felt(t, notes[0], 0.19); felt(t + 0.02, notes[1], 0.09);
+    [[1, 2], [2, 3], [3.5, 4], [5, 2], [6.5, 3]].forEach(([beat, i]) => { if (Math.random() < 0.8) felt(t + beat * BEAT + Math.random() * 0.04, notes[i] * (i === 4 ? 2 : 1), 0.1 + Math.random() * 0.045); });
+    notes.slice(0, 4).forEach((f, i) => keys(t + i * 0.02, f, i ? 0.07 : 0.1));
+    barTimer = setTimeout(nextBar, BAR * 1000);
+  };
+  const ramp = (param, to, s) => { const t = ctx.currentTime, v = param.value; param.cancelScheduledValues(t); param.setValueAtTime(v, t); param.linearRampToValueAtTime(to, t + s); };
+  const light = () => { if (!ctx) return; const d = isDark(); ramp(day.gain, d ? LEVEL.dusk : LEVEL.day, 1.8); ramp(night.gain, d ? LEVEL.night : 0, 1.8); };
+  let wasDark = isDark();
+  new MutationObserver(() => { if (isDark() !== wasDark) { wasDark = !wasDark; light(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
+
   const wake = () => {
     if (!on || document.hidden) return;
     clearTimeout(off);
     if (!ctx) { ctx = new AC(); build(ctx); }
     ctx.resume().then(() => {
       if (!on || quiet || document.hidden) { if (!on || document.hidden) return; ctx.suspend(); return; }
-      if (!barTimer) { nextBar(); nextDrip(); }
-      fade(1, 1.2);
+      if (!barTimer) nextBar();
+      ramp(out.gain, LEVEL.all, 0.8);
     }).catch(() => {});
   };
   const rest = (s = 0.35) => {
     if (!ctx) return;
-    fade(0, s);
-    pads.forEach((o) => o.stop(ctx.currentTime + s + 0.04)); pads.clear();   // or the old chords would pile up on the next start
-    clearTimeout(barTimer); clearTimeout(dripTimer); barTimer = dripTimer = 0;
+    ramp(out.gain, 0, s);
+    live.forEach((o) => o.stop(ctx.currentTime + s + 0.04)); live.clear();   // or the old chords would pile up on the next start
+    clearTimeout(barTimer); barTimer = 0;
     clearTimeout(off); off = setTimeout(() => ctx.suspend(), s * 1000 + 60);
   };
   const set = (value) => {
@@ -94,39 +119,42 @@
     store.set(on ? 'on' : 'off');
     if (on) setTimeout(() => fire('open'), 120);
   });
-  if (store.get() === 'on') {
-    set(true);
-    // Browsers allow sound only after a finished tap or a key press; keep trying until it runs
-    const tries = ['pointerdown', 'pointerup', 'keydown'];
-    const first = () => {
-      wake();
-      setTimeout(() => { if (!on || (ctx && ctx.state === 'running')) tries.forEach((e) => window.removeEventListener(e, first)); }, 120);
-    };
-    tries.forEach((e) => window.addEventListener(e, first));
-  }
+  // Browsers allow sound only after a finished tap or a key press; keep trying until it runs
+  const tries = ['pointerdown', 'pointerup', 'keydown'];
+  const first = () => {
+    wake();
+    setTimeout(() => { if (!on || (ctx && ctx.state === 'running')) tries.forEach((e) => window.removeEventListener(e, first)); }, 120);
+  };
+  const resume = () => { set(true); tries.forEach((e) => window.addEventListener(e, first)); };
+  if (store.get() === 'on') resume();
   document.addEventListener('visibilitychange', () => { if (document.hidden) rest(0.1); else wake(); });
   window.addEventListener('pagehide', () => rest(0.05));
-  window.addEventListener('pageshow', (e) => { if (e.persisted) set(store.get() === 'on'); });
+  window.addEventListener('pageshow', (e) => { if (!e.persisted) return; if (store.get() === 'on') resume(); else set(false); });   // back button: the page may have slept with another choice
 
-  // --- What makes a sound ---
-  const HOT = 'a, button, input[type="range"]';
-  let lastHot = null, lastHover = 0, lastSlide = 0;
+  // ---------- what makes a sound
+  const CARDS = '.best, .door, .pick, .zoom, .hero-cta, .next-main, .clip-open, .embed-facade';   // works and main buttons: small links stay silent under the pointer
+  let lastHot = null, lastHover = 0, lastSlide = 0, lastCut = -1, tapTimer = 0;
   document.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse' || !on) return;
-    const hot = e.target.closest(HOT);
+    const hot = e.target.closest(CARDS);
     if (hot && hot !== lastHot && e.timeStamp - lastHover > 90) { lastHover = e.timeStamp; fire('hover'); }
     lastHot = hot;
   }, { passive: true });
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#sound-btn')) return;
-    if (e.target.closest(HOT)) fire('tap');
+    const hot = e.target.closest('a, button');
+    if (!hot || hot.id === 'sound-btn') return;
+    if (hot.matches('.best') && !(e.ctrlKey || e.metaKey || e.shiftKey)) fire('leave');
+    else if (hot.matches('.best-arrow, .deck-arrow, .lb-step')) { if (hot.getAttribute('aria-disabled') !== 'true') fire('next'); }
+    else { clearTimeout(tapTimer); tapTimer = setTimeout(() => fire('tap'), 20); }   // a pop-up that opens or closes takes this moment for its own sound
   });
-  document.addEventListener('input', (e) => {
-    if (e.target.type !== 'range' || e.timeStamp - lastSlide < 70) return;
-    lastSlide = e.timeStamp;
-    fire('slide', (e.target.value - e.target.min) / (e.target.max - e.target.min || 1));
-  });
-  document.querySelectorAll('dialog').forEach((d) => new MutationObserver(() => fire(d.open ? 'open' : 'close')).observe(d, { attributes: true, attributeFilter: ['open'] }));
+  const slide = (e, v) => { if (e.timeStamp - lastSlide < 70 || v === lastCut) return; lastSlide = e.timeStamp; lastCut = v; fire('slide', v); };
+  document.addEventListener('input', (e) => { if (e.target.type === 'range') slide(e, (e.target.value - e.target.min) / (e.target.max - e.target.min || 1)); });
+  document.addEventListener('mh:slide', (e) => slide(e, e.detail));
+  document.querySelectorAll('dialog').forEach((d) => new MutationObserver(() => {
+    clearTimeout(tapTimer);
+    const landing = d.open && root.classList.contains('poster-in');   // coming from the home page, where the first note was played
+    if (landing && !(ctx && ctx.state === 'running')) setTimeout(() => fire('land'), 90); else fire(landing ? 'land' : d.open ? 'open' : 'close');
+  }).observe(d, { attributes: true, attributeFilter: ['open'] }));
   // The clip has its own sound: the page goes quiet while it plays
   document.querySelectorAll('video').forEach((v) => {
     v.addEventListener('play', () => { quiet = true; rest(0.3); });

@@ -23,17 +23,17 @@
       });
     });
   }
-  const setMotion = (value) => {
+  const setMotion = (value, e) => {
     try { localStorage.setItem('mh-motion', value); } catch (_) {}
     window.name = `mh-motion:${value}`;
-    try { sessionStorage.setItem('mh-motion-focus', '1'); } catch (_) {}
+    if (e && e.detail === 0) try { sessionStorage.setItem('mh-motion-focus', '1'); } catch (_) {}   // pressed from the keyboard: the focus stays on the switch
     window.location.reload();
   };
   const motionBtn = document.getElementById('motion-btn');
   const motionAsk = document.getElementById('motion-ask');
   if (motionBtn) {
     motionBtn.setAttribute('aria-pressed', String(!reduce));
-    motionBtn.addEventListener('click', () => setMotion(reduce ? 'on' : 'off'));
+    motionBtn.addEventListener('click', (e) => setMotion(reduce ? 'on' : 'off', e));
     try { if (sessionStorage.getItem('mh-motion-focus')) { sessionStorage.removeItem('mh-motion-focus'); motionBtn.focus({ preventScroll: true }); } } catch (_) {}
   }
   if (motionAsk && deviceCalm && !motionChoice) {
@@ -51,6 +51,8 @@
   if (document.querySelector('.work-page')) try { arrived = sessionStorage.getItem('mh-open') === '1'; sessionStorage.removeItem('mh-open'); } catch (_) {}
   // Back and forward: the page shows at once too, nothing plays again
   if (((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type === 'back_forward') arrived = true;
+  // Coming home from a project page: the same
+  if (document.querySelector('.doors')) try { if (sessionStorage.getItem('mh-return') === '1') arrived = true; } catch (_) {}
   document.documentElement.classList.toggle('is-ready', arrived);
   const animate = !reduce && !arrived && 'IntersectionObserver' in window;   // scroll-triggered motion
   const isVi = () => document.documentElement.lang === 'vi';
@@ -203,7 +205,7 @@
       langItems.forEach((el) => { el.innerHTML = lang === 'vi' ? el.dataset.vi : el.dataset.en; });
       document.querySelectorAll('[data-href-vi]').forEach((a) => { a.dataset.hrefEn = a.dataset.hrefEn || a.getAttribute('href'); a.setAttribute('href', lang === 'vi' ? a.dataset.hrefVi : a.dataset.hrefEn); });
       altItems.forEach((img) => { img.alt = lang === 'vi' ? img.dataset.capVi : img.dataset.capEn; });
-      labelItems.forEach((el) => { const text = lang === 'vi' ? el.dataset.labelVi : el.dataset.labelEn; el.setAttribute('aria-label', text); if (el.title) el.title = text; });
+      labelItems.forEach((el) => { const text = lang === 'vi' ? el.dataset.labelVi : el.dataset.labelEn; el.setAttribute('aria-label', text); });
       document.title = lang === 'vi' ? titleVi : titleEn;
       document.documentElement.lang = lang;
       langBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
@@ -382,7 +384,8 @@
     else if (/^#(environments|models|proc|env-\w+)$/.test(old)) window.location.replace(`3d.html${old}`);
     if (store.get('mh-return') === '1') {
       store.set('mh-return', '');
-      window.scrollTo({ top: Number(store.get('mh-home-y')) || 0, behavior: 'instant' });
+      const y = Number(store.get('mh-home-y')) || 0;
+      window.scrollTo({ top: y < window.innerHeight * 0.6 ? 0 : y, behavior: 'instant' });   // close to the top: all of the first screen, not half a headline
     }
   }
 
@@ -553,7 +556,19 @@
         });
       }
     });
-    if (posterBtn) { hashBefore = window.location.hash; open(posterBtn); }
+    if (posterBtn) {
+      hashBefore = window.location.hash;
+      const root = document.documentElement, first = new Image();
+      if (!root.classList.contains('poster-in')) open(posterBtn);
+      else {
+        first.src = posterBtn.querySelector('img').getAttribute('src');
+        Promise.race([first.decode().catch(() => {}), new Promise((r) => { setTimeout(r, 900); })]).then(() => {
+          open(posterBtn); root.classList.add('is-handed');
+          const pic = document.querySelector('.open-pic'); if (pic) stage.style.setProperty('--thumb', `url("${pic.src}")`);   // the same picture stands in the pop-up while the full one is decoded
+          setTimeout(() => { root.classList.remove('poster-in', 'is-handed'); document.querySelectorAll('.open-pic').forEach((x) => x.remove()); }, 320);
+        });
+      }
+    }
   }
 
   // --- 01 Chocofruit: Single-stage interactive slide deck + overview grid ---
@@ -735,6 +750,7 @@
       if (!split.hasPointerCapture(e.pointerId)) return;
       const r = stage.getBoundingClientRect();
       setCut(((e.clientX - grab - r.left) / r.width) * 100);
+      document.dispatchEvent(new CustomEvent('mh:slide', { detail: Number(range.value) / 100 }));   // js/sound.js: dragging by hand moves the slider without an input event
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => {
       split.addEventListener(type, () => stage.classList.remove('is-dragging'));
@@ -1021,7 +1037,7 @@
   }
 
   // --- Written phrases in the hero and hello lines ---
-  // Each phrase writes itself when it is on screen, and again after a language change
+  // Each phrase writes itself the first time it is on screen, once a visit
   const writeIn = (el) => {
     el.classList.remove('is-waiting');
     el.classList.add('is-writing');
@@ -1029,27 +1045,23 @@
       if (e.target === el && !e.pseudoElement) el.classList.remove('is-writing');
     });
   };
-  let writeObs = null;
-  const triggerWriteIn = () => {
-    if (!animate) return;
-    if (writeObs) writeObs.disconnect();
-    writeObs = watch((entries, obs) => {
+  if (animate) {
+    const writeObs = watch((entries, obs) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         obs.unobserve(entry.target);
-        writeIn(entry.target.querySelector('i'));
+        store.set(`mh-wrote-${entry.target.closest('section').id}`, '1');
+        const el = entry.target.querySelector('i.is-waiting');   // gone when the language changed first: the words are already there
+        if (el) writeIn(el);
       });
-    }, { threshold: 0.9, rootMargin: '0px 0px -12% 0px' });
+    }, { threshold: 0.4 });
     document.querySelectorAll('.hero h1, #about h2').forEach((title) => {
       const el = title.querySelector('i');
-      if (!el) return;
+      if (!el || store.get(`mh-wrote-${title.closest('section').id}`)) return;
       el.classList.add('write-in', 'is-waiting');
       writeObs.observe(title);
     });
-  };
-  triggerWriteIn();
-
-  document.addEventListener('mh:langchange', triggerWriteIn);
+  }
 
   // --- Clip card: the picture shifts a little with the pointer ---
   const clipCard = document.getElementById('clip-card');

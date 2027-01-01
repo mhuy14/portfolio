@@ -46,7 +46,13 @@
     });
   }
   const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const animate = !reduce && 'IntersectionObserver' in window;   // scroll-triggered motion
+  // Just opened from a work on the home page: its picture has already made the journey, so the page is simply there, nothing to wait for
+  let arrived = false;
+  if (document.querySelector('.work-page')) try { arrived = sessionStorage.getItem('mh-open') === '1'; sessionStorage.removeItem('mh-open'); } catch (_) {}
+  // Back and forward: the page shows at once too, nothing plays again
+  if (((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type === 'back_forward') arrived = true;
+  document.documentElement.classList.toggle('is-ready', arrived);
+  const animate = !reduce && !arrived && 'IntersectionObserver' in window;   // scroll-triggered motion
   const isVi = () => document.documentElement.lang === 'vi';
 
   // Watches elements come and go. Measured against this document, so it works the same inside a preview frame
@@ -94,7 +100,6 @@
   const big = box.querySelector('img');
   const cap = document.getElementById('lightbox-cap');
   const show = (src, alt) => {
-    delete big.dataset.deck;
     big.style.opacity = '0';   // the picture shown before stays hidden while the new one loads
     big.src = src;
     big.alt = alt;
@@ -102,12 +107,50 @@
     const ready = () => { if (big.src === new URL(src, location.href).href) big.style.opacity = ''; };
     big.decode().then(ready, ready);
   };
-  const enlarge = (img) => {
+  // A picture that belongs to a set can be followed by its neighbours: buttons, arrow keys or a swipe
+  let set = null, place = 0;
+  const frame = box.querySelector('.lightbox-frame');
+  const [back, ahead] = [['Previous picture', 'Ảnh trước', 'm14.5 6-6 6 6 6'], ['Next picture', 'Ảnh sau', 'm9.5 6 6 6-6 6']].map(([en, vi, path], i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = `lb-step ${i ? 'is-next' : 'is-prev'}`; b.dataset.labelVi = vi; b.setAttribute('aria-label', en);
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+    b.addEventListener('click', () => stepTo(place + (i ? 1 : -1)));
+    frame.append(b);
+    return b;
+  });
+  const tally = document.createElement('p'); tally.className = 'lb-count'; frame.append(tally);
+  const two = (n) => String(n).padStart(2, '0');
+  const stepTo = (i) => {
+    if (!set) return;
+    const { items, follow } = set, n = items.length, at = (i + n) % n;
+    place = at;
+    show(items[at].src, items[at].alt());
+    tally.textContent = `${two(at + 1)} / ${two(n)}`;
+    if (follow) follow(at);
+    [at + 1, at - 1].forEach((k) => { new Image().src = items[(k + n) % n].src; });   // the neighbours are ready before they are asked for
+  };
+  const enlarge = (img, group = null, at = 0) => {
     if (!img || !img.src) return;
     if (typeof box.showModal !== 'function') { window.open(img.src, '_blank', 'noopener'); return; }
-    show(img.src, img.alt || '');
+    set = group && group.items.length > 1 ? group : null;
+    box.classList.toggle('has-set', !!set);
+    box.classList.toggle('is-poster', !!(set && set.notes));
+    if (!set || !set.notes) box.removeAttribute('aria-labelledby');
+    if (set) stepTo(at); else show(img.src, img.alt || '');
     box.showModal();
   };
+  const asSet = (buttons, follow) => ({ items: buttons.map((b) => { const img = b.querySelector('img'); return { src: img.getAttribute('src'), alt: () => img.alt }; }), follow });
+  box.addEventListener('keydown', (e) => {
+    if (!set || box.classList.contains('is-zoomed') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    e.preventDefault(); e.stopPropagation(); stepTo(place + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+  let touch = null;
+  box.addEventListener('touchstart', (e) => { touch = e.touches.length === 1 && !(window.visualViewport && window.visualViewport.scale > 1.05) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  box.addEventListener('touchend', (e) => {
+    if (!touch || !set || box.classList.contains('is-zoomed')) return;
+    const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1]; touch = null;
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) stepTo(place + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 
   // --- The clip plays here, with sound; the file is only fetched when someone asks for it ---
   const clipBox = document.getElementById('clip-box');
@@ -125,9 +168,12 @@
     clipBox.addEventListener('click', (e) => { if (e.target === clipBox) clipBox.close(); });
   }
   box.querySelector('.close').addEventListener('click', () => box.close());
-  box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('lightbox-frame')) box.close(); });
+  box.addEventListener('click', (e) => { if (e.target === box || (e.target === frame && !box.classList.contains('is-poster'))) box.close(); });
   document.querySelectorAll('.zoom').forEach((btn) => {
-    btn.addEventListener('click', () => enlarge(btn.querySelector('img')));
+    btn.addEventListener('click', () => {
+      const mates = [...(btn.closest('.deck-grid, article') || btn.parentElement).querySelectorAll('.zoom')].filter((b) => !!b.closest('.deck-grid') === !!btn.closest('.deck-grid'));
+      enlarge(btn.querySelector('img'), asSet(mates), mates.indexOf(btn));
+    });
   });
   document.querySelectorAll('.sheet-btn').forEach((btn) => {
     btn.addEventListener('click', () => enlarge({ src: btn.dataset.src, alt: isVi() ? `Bảng đầy đủ: ${btn.closest('.model').querySelector('h3').textContent}` : btn.dataset.alt || '' }));
@@ -157,7 +203,7 @@
       langItems.forEach((el) => { el.innerHTML = lang === 'vi' ? el.dataset.vi : el.dataset.en; });
       document.querySelectorAll('[data-href-vi]').forEach((a) => { a.dataset.hrefEn = a.dataset.hrefEn || a.getAttribute('href'); a.setAttribute('href', lang === 'vi' ? a.dataset.hrefVi : a.dataset.hrefEn); });
       altItems.forEach((img) => { img.alt = lang === 'vi' ? img.dataset.capVi : img.dataset.capEn; });
-      labelItems.forEach((el) => el.setAttribute('aria-label', lang === 'vi' ? el.dataset.labelVi : el.dataset.labelEn));
+      labelItems.forEach((el) => { const text = lang === 'vi' ? el.dataset.labelVi : el.dataset.labelEn; el.setAttribute('aria-label', text); if (el.title) el.title = text; });
       document.title = lang === 'vi' ? titleVi : titleEn;
       document.documentElement.lang = lang;
       langBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
@@ -285,6 +331,26 @@
   window.addEventListener('resize', moveLens, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveLens);
 
+  // Phones: reading down folds the menu to its row of links; going up, or a key press inside it, brings the name, sound and language back
+  if (nav) {
+    const phone = window.matchMedia('(max-width: 640px) and (min-height: 401px)');
+    let from = window.scrollY;
+    const fold = (on) => {
+      if (nav.classList.contains('is-slim') === on) return;
+      nav.classList.toggle('is-slim', on);
+      moveLens(); setTimeout(moveLens, 280);
+    };
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY, open = dropMenu && !dropMenu.hidden;
+      if (!phone.matches || y < 140) { fold(false); from = y; return; }
+      if (Math.abs(y - from) < 14) return;
+      if (!open) fold(y > from);
+      from = y;
+    }, { passive: true });
+    nav.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) fold(false); });
+    phone.addEventListener?.('change', () => fold(false));
+  }
+
   // The menu marks the section being read
   if ('IntersectionObserver' in window && !document.querySelector('.nav [aria-current="page"]')) {
     const spy = watch((entries) => {
@@ -319,6 +385,11 @@
       window.scrollTo({ top: Number(store.get('mh-home-y')) || 0, behavior: 'instant' });
     }
   }
+
+  // ?poster=look-up opens that poster (see "Posters" below); the page stands at the posters behind it
+  const posterAsked = new URLSearchParams(window.location.search).get('poster');
+  const posterBtn = [...document.querySelectorAll('.pick')].find((b) => b.dataset.poster === posterAsked);
+  if (posterBtn && !window.location.hash) try { history.replaceState(history.state, '', '#posters'); } catch (_) {}
 
   // Arriving with a #section in the address: go straight there, and once more when everything has loaded
   const arrive = () => {
@@ -377,50 +448,101 @@
     document.querySelectorAll('.project-text').forEach((el) => textSize.observe(el));
   }
 
-  // --- 01 Posters: 3D tilt + gloss sheen + click-to-inspect/enlarge ---
-  if (document.querySelector('.poster-info')) {
-    const picks = document.querySelectorAll('#posters .pick');
-    const panels = document.querySelectorAll('#posters .poster-panel');
-    const grid = document.querySelector('.poster-grid');
-    const info = document.querySelector('.poster-info');
-    const home = document.createComment('poster-info');
-    info.before(home);
-    const narrow = window.matchMedia('(max-width: 960px)');
-    // Narrow screens: keep the details right under the row of the selected poster
-    const put = (node) => { if (node.nextSibling !== info) node.after(info); };
-    const placeInfo = () => {
-      if (!narrow.matches) { put(home); return; }
-      const list = [...picks];
-      const at = list.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
-      const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-      info.querySelector(':scope > .frost')?.remove();   // away from its discs: no melted colour left behind
-      const rowEnd = Math.min(list.length - 1, at + (cols - 1 - (at % cols)));
-      put(list[rowEnd]);
-    };
-    placeInfo();
-    window.addEventListener('resize', placeInfo);
-    picks.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (btn.getAttribute('aria-pressed') === 'true') {
-          enlarge(btn.querySelector('img'));
-          return;
-        }
-        picks.forEach((b) => {
-          const active = b === btn;
-          b.setAttribute('aria-pressed', String(active));
-        });
-        const before = btn.getBoundingClientRect().top;
-        panels.forEach((p) => { p.hidden = p.dataset.panel !== btn.dataset.i; });
-        placeInfo();
-        const shift = btn.getBoundingClientRect().top - before;
-        if (narrow.matches && Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
-      });
+  // --- 02 Posters: one click opens the poster with its notes ---
+  const picks = [...document.querySelectorAll('.pick')];
+  if (picks.length) {
+    const notes = box.querySelector('.poster-notes'), stage = box.querySelector('.lb-stage'), body = box.querySelector('.lb-body');
+    const zoomBtn = box.querySelector('.lb-zoom');
+    const panels = [...notes.querySelectorAll('.poster-panel')];
+    const words = [back, ahead].map((b, i) => { const w = document.createElement('span'); b.append(w); return [w, ...(i ? ['Next', 'Sau'] : ['Prev', 'Trước'])]; });
+    const sayWords = () => words.forEach(([w, en, vi]) => { w.textContent = isVi() ? vi : en; });
+    sayWords();
+    document.addEventListener('mh:langchange', sayWords);
+    tally.setAttribute('aria-live', 'polite');
 
+    // The address names the open poster, so it can be sent to someone; closing takes the name away again
+    let opener = null, hashBefore = '';
+    const address = (id, hash) => {
+      const url = new URL(window.location.href);
+      if (id) url.searchParams.set('poster', id); else url.searchParams.delete('poster');
+      url.hash = hash;
+      try { history.replaceState(history.state, '', url.href.replace(/#$/, '')); } catch (_) {}
+    };
+    const follow = (i) => {
+      const id = picks[i].dataset.poster, thumb = picks[i].querySelector('img');
+      zoom(false);
+      panels.forEach((p) => { p.hidden = p.dataset.panel !== id; });
+      box.setAttribute('aria-labelledby', `t-${id}`);
+      // The small copy already on the page stands in until the full one is ready
+      stage.style.setProperty('--thumb', thumb.currentSrc ? `url("${thumb.currentSrc}")` : 'none');
+      stage.style.setProperty('--r', picks[i].style.getPropertyValue('--r'));
+      body.scrollTop = notes.scrollTop = 0;
+      address(id, '#posters');
+    };
+    const open = (btn) => {
+      opener = btn;
+      document.documentElement.style.setProperty('--bar', `${window.innerWidth - document.documentElement.clientWidth}px`);
+      enlarge(btn.querySelector('img'), { ...asSet(picks, follow), notes: true }, picks.indexOf(btn));
+    };
+    box.addEventListener('close', () => {
+      if (!opener) return;
+      const btn = opener;
+      opener = null;
+      zoom(false);
+      address('', hashBefore);
+      btn.focus({ preventScroll: true });
+    });
+
+    // 100%: a click on the picture, then drag, scroll or arrow keys to look around
+    const wide = window.matchMedia('(min-width: 961px)');
+    const zoom = (on, e) => {
+      if (on === box.classList.contains('is-zoomed') || (on && big.naturalWidth < 50)) return;   // not loaded yet
+      const r = big.getBoundingClientRect();
+      // Part of the picture under the pointer: it stays in view
+      const s = Math.min(r.width / big.naturalWidth, r.height / big.naturalHeight);
+      const at = (p, from, size, whole) => (p === undefined ? 0.5 : Math.min(1, Math.max(0, (p - from - (size - whole * s) / 2) / (whole * s))));
+      const x = at(e && e.clientX, r.left, r.width, big.naturalWidth), y = at(e && e.clientY, r.top, r.height, big.naturalHeight);
+      box.classList.toggle('is-zoomed', on);
+      zoomBtn.setAttribute('aria-pressed', String(on));
+      stage.scrollLeft = on ? x * big.naturalWidth - stage.clientWidth / 2 : 0;
+      stage.scrollTop = on ? y * big.naturalHeight - stage.clientHeight / 2 : 0;
+    };
+    wide.addEventListener?.('change', () => zoom(false));
+    zoomBtn.addEventListener('click', () => zoom(!box.classList.contains('is-zoomed')));
+    let drag = null, moved = false;
+    stage.addEventListener('dragstart', (e) => e.preventDefault());
+    stage.addEventListener('pointerdown', (e) => {
+      moved = false;
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !box.classList.contains('is-zoomed')) return;
+      drag = [e.clientX, e.clientY, stage.scrollLeft, stage.scrollTop];
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+      if (Math.hypot(dx, dy) > 4) moved = true;
+      stage.scrollLeft = drag[2] - dx;
+      stage.scrollTop = drag[3] - dy;
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => stage.addEventListener(t, () => { drag = null; }));
+    stage.addEventListener('click', (e) => {
+      if (moved || !wide.matches || !box.classList.contains('is-poster')) return;
+      zoom(!box.classList.contains('is-zoomed'), e);
+    });
+    box.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!step || !box.classList.contains('is-zoomed')) return;
+      e.preventDefault();
+      stage.scrollBy({ left: step[0] * 90, top: step[1] * 90 });
+    });
+
+    picks.forEach((btn) => {
+      btn.addEventListener('click', () => { hashBefore = window.location.hash; open(btn); });
       if (finePointer && !reduce) {
         onPointer(btn, (e) => {
-          const r = btn.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width;
-          const y = (e.clientY - r.top) / r.height;
+          const r = btn.firstElementChild.getBoundingClientRect();
+          const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+          const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
           btn.style.setProperty('--ry', `${((x - 0.5) * 9).toFixed(2)}deg`);
           btn.style.setProperty('--rx', `${((0.5 - y) * 9).toFixed(2)}deg`);
           btn.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
@@ -431,9 +553,10 @@
         });
       }
     });
+    if (posterBtn) { hashBefore = window.location.hash; open(posterBtn); }
   }
 
-  // --- 02 Chocofruit: Single-stage interactive slide deck + overview grid ---
+  // --- 01 Chocofruit: Single-stage interactive slide deck + overview grid ---
   {
     const grid = document.getElementById('deck-grid');
     const stageOnly = document.getElementById('deck-stage-only');
@@ -466,7 +589,7 @@
         b.type = 'button';
         b.className = 'deck-thumb';
         b.setAttribute('role', 'tab');
-        b.setAttribute('aria-label', `Slide ${i + 1}: ${s.alt}`);
+        b.setAttribute('aria-label', `Slide ${i + 1}: ${label(s)}`);
         b.setAttribute('aria-selected', String(i === 0));
         b.setAttribute('aria-controls', 'deck-panel');
         b.tabIndex = i === 0 ? 0 : -1;   // one Tab stop; the arrow keys move between slides
@@ -504,7 +627,6 @@
         // Only the strip moves, never the page
         const strip = thumbsWrap.getBoundingClientRect(), here = thumbBtns[idx].getBoundingClientRect();
         thumbsWrap.scrollBy({ left: here.left + here.width / 2 - strip.left - strip.width / 2, behavior: reduce ? 'instant' : 'smooth' });
-        if (box.open && big.dataset.deck) { show(s.src, label(s)); big.dataset.deck = '1'; }
 
         if (reduce) {
           stageImg.src = s.src;
@@ -522,7 +644,7 @@
       prevBtn.addEventListener('click', () => go(idx - 1));
       nextBtn.addEventListener('click', () => go(idx + 1));
       restartBtn.addEventListener('click', () => go(0));
-      stageBtn.addEventListener('click', () => { enlarge({ src: slides[idx].src, alt: label(slides[idx]) }); big.dataset.deck = '1'; });
+      stageBtn.addEventListener('click', () => { enlarge(slides[idx], { items: slides.map((s) => ({ src: s.src, alt: () => label(s) })), follow: (i) => { if (i !== idx) go(i); } }, idx); });
 
       // Arrow keys: inside the deck, while it is on screen and nothing else has the focus, or in its enlarged view
       const deck = document.getElementById('choco-deck');
@@ -531,7 +653,7 @@
       document.addEventListener('keydown', (e) => {
         if (!grid.hidden || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         const at = document.activeElement, free = !at || !at.closest('input, [role="tab"]');
-        if (box.open ? !big.dataset.deck : !(deck.contains(at) || (free && deckSeen))) return;
+        if (box.open || !(deck.contains(at) || (free && deckSeen))) return;   // the enlarged view has its own keys
         if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
         if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
       });
@@ -727,8 +849,7 @@
   }
 
   // --- One-click copy email ---
-  const copyBtn = document.getElementById('copy-email');
-  if (copyBtn) {
+  document.querySelectorAll('[data-email]').forEach((copyBtn) => {
     copyBtn.addEventListener('click', async () => {
       const email = copyBtn.dataset.email;
       try {
@@ -738,7 +859,7 @@
         showToast(email);
       }
     });
-  }
+  });
 
   // --- Loops (the band, the live dot) rest while they are off screen ---
   if (animate) {
@@ -820,7 +941,7 @@
     });
     add('.proc-steps', 'reveal');
     add('.project-media > button, .poster-grid > button', 'reveal-img');
-    add('.model, .skills > div, .clip-card, .poster-info', 'reveal-card');
+    add('.model, .skills > div, .clip-card', 'reveal-card');
   }
 
   // --- Text arrives as you scroll: titles word by word, the rest line after line ---
@@ -833,7 +954,7 @@
     };
     const titles = document.querySelectorAll('.section-head h1, .section-head h2, .project-text h2');
     const lines = document.querySelectorAll([
-      '.about h2', '.about .lead', '.stat-row', '.about .sub', '.timeline', '.awards',
+      '.about h2', '.about .sub', '.timeline', '.awards',
       '.project-text > p', '.project-text > .case', '.project-text .env-nav',
       '.proc-head > div > p', '.proc-who', '.proc-stage', '.contact-title', '.contact-row', '.contact-links'
     ].join(','));
@@ -929,31 +1050,6 @@
   triggerWriteIn();
 
   document.addEventListener('mh:langchange', triggerWriteIn);
-
-  // --- About: the numbers count up once ---
-  const statRow = document.querySelector('.stat-row');
-  if (statRow && animate) {
-    const statNums = [...statRow.querySelectorAll('b')].map((el) => ({
-      el,
-      target: parseInt(el.textContent.trim(), 10)
-    })).filter((item) => !Number.isNaN(item.target));
-    const statObs = watch((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      statObs.disconnect();
-      const dur = 900;
-      const t0 = performance.now();
-      const step = (now) => {
-        const t = Math.min(1, (now - t0) / dur);
-        const eased = 1 - Math.pow(1 - t, 3);
-        statNums.forEach(({ el, target }) => {
-          el.textContent = String(Math.round(eased * target));
-        });
-        if (t < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }, { threshold: 0.45 });
-    statObs.observe(statRow);
-  }
 
   // --- Clip card: the picture shifts a little with the pointer ---
   const clipCard = document.getElementById('clip-card');

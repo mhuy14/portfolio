@@ -8,6 +8,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Nguyen Minh Huy — Graphic Designer">
   <meta property="og:description" content="Brand identity, posters, packaging, dielines and editorial layout by Nguyen Minh Huy.">
+  <link rel="canonical" href="https://mhuy14.github.io/portfolio/">
   <meta property="og:url" content="https://mhuy14.github.io/portfolio/">
   <meta property="og:image" content="https://mhuy14.github.io/portfolio/images/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -16,10 +17,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Nguyen Minh Huy — Graphic Designer">
   <meta name="twitter:description" content="Brand identity, posters, packaging and editorial layout by Nguyen Minh Huy.">
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="images/icon.svg">
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/fraunces-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
 </head>
 <body>
   <a class="skip" href="#work" data-vi="Đến phần dự án">Skip to work</a>
@@ -32,21 +34,22 @@
     <a class="brand" href="#top" aria-label="Minh Huy, back to top" data-label-vi="Minh Huy, về đầu trang">
       <span>Minh Huy</span>
       <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-index" aria-hidden="true">/ ’26</span>
+      <span class="brand-index" aria-hidden="true">/ ’27</span>
     </a>
     <nav aria-label="Main" data-label-vi="Menu chính">
-      <a href="#about" data-vi="Giới thiệu">About</a>
+      <a href="#about" data-vi="Kinh nghiệm">Experience</a>
       <div class="nav-drop">
         <button type="button" id="nav-projects" aria-expanded="false" aria-controls="nav-menu"><span data-vi="Dự án">Projects</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
         <div class="nav-menu" id="nav-menu" hidden>
-          <a href="graphic-design.html" data-vi="Thiết kế đồ họa">Graphic design</a>
+          <a href="graphic-design.html" data-vi="Graphic design">Graphic design</a>
           <a href="3d.html" data-vi="3D">3D</a>
         </div>
       </div>
       <a href="#skills" data-vi="Kỹ năng">Skills</a>
       <a href="#contact" data-vi="Liên hệ">Contact</a>
       <span class="nav-lens" aria-hidden="true"></span>
-    <button type="button" class="sound-btn" id="sound-btn" aria-pressed="false" aria-label="Sound" data-label-vi="Âm thanh" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path class="wave" d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="mute" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button>
+    <button type="button" class="sound-btn" id="sound-btn" aria-pressed="false" aria-label="Music and click sounds" title="Music and click sounds" data-label-vi="Nhạc nền và tiếng bấm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path class="wave" d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="mute" d="m15.6 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button>
+    <button type="button" class="sound-btn motion-toggle" id="motion-btn" title="Motion" aria-pressed="true" aria-label="Motion" data-label-vi="Chuyển động"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="wave" d="M3.5 9.2c2.8-3 5.6-3 8.5 0s5.7 3 8.5 0"/><path class="wave" d="M3.5 15.2c2.8-3 5.6-3 8.5 0s5.7 3 8.5 0"/><path class="mute" d="M5 20 19 4"/></svg></button>
     <span class="lang" role="group" aria-label="Language" data-label-vi="Ngôn ngữ">
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
         <button type="button" data-lang="vi" aria-pressed="false">VI</button>
@@ -55,29 +58,22 @@
   </header>
 
   <main id="top">
-    <!-- Hero — Atmospheric Gallery Stage -->
-    <section class="hero" id="about">
-
-      <div class="hero-inner">
-        <div class="hero-topbar">
-          <p class="who" data-vi="Nguyễn Minh Huy">Nguyen Minh Huy</p>
-          <p class="hero-loc"><span class="live-dot" aria-hidden="true"></span><span data-vi="Hà Nội, Việt Nam">Hanoi, Vietnam</span></p>
+    <!-- First screen: the headline and who Huy is on the left, three works on the right -->
+    <section class="hero" id="work">
+      <div class="hero-inner scene is-stage"><i class="disc ember" aria-hidden="true"></i><i class="disc sky" aria-hidden="true"></i>
+        <div class="intro">
+          <div class="hero-topbar">
+            <p class="who" data-vi="Nguyễn Minh Huy">Nguyen Minh Huy</p>
+            <p class="hero-loc"><span class="live-dot" aria-hidden="true"></span><span data-vi="Hà Nội, Việt Nam">Hanoi, Vietnam</span></p>
+          </div>
+          <p class="role"><b>Graphic Designer</b><span data-vi="Nhận việc full-time &amp; freelance">Open to full-time &amp; freelance work</span></p>
+          <p class="eyebrow" data-vi="Branding · Poster · Packaging · Editorial">Branding · Posters · Packaging · Editorial</p>
         </div>
-
-        <p class="role"><b>Graphic Designer</b><span data-vi="Nhận việc full-time &amp; freelance">Open to full-time &amp; freelance work</span></p>
-        <div class="hero-title-row">
-          <h1 data-vi="<span class='line-mask'><span class='line-inner'>Học nhanh,</span></span><span class='line-mask'><span class='line-inner'><i>làm</i> ra việc.</span></span>">
+        <h1 data-vi="<span class='line-mask'><span class='line-inner'>Học nhanh,</span></span><span class='line-mask'><span class='line-inner'><i>làm</i> ra việc.</span></span>">
             <span class="line-mask"><span class="line-inner">Learning fast,</span></span>
             <span class="line-mask"><span class="line-inner"><i>making</i> things.</span></span>
           </h1>
-        </div>
-
-        <div class="about">
-      <div class="about-left">
-        <p class="eyebrow" data-vi="Thương hiệu · Poster · Bao bì · Editorial">Branding · Posters · Packaging · Editorial</p>
-        <h2 data-vi="Xin chào, mình là <i>Nguyễn Minh Huy.</i>">Hello, I’m <i>Nguyen Minh Huy.</i></h2>
-        <p class="lead" data-vi="Mình làm graphic design là chính: nhận diện thương hiệu, poster, bao bì và dàn trang. 3D là phần phụ, mình dựng thêm mockup, bối cảnh hoặc mô hình khi dự án cần.">Graphic design is my main work: brand identity, posters, packaging and layout. 3D comes second. I build mockups, scenes or models when a project needs them.</p>
-          <div class="hero-actions">
+        <div class="hero-actions">
             <a class="hero-cta magnetic-soft" href="graphic-design.html">
               <span data-vi="Xem dự án đồ họa">See graphic work</span>
               <span class="arrow" aria-hidden="true">→</span>
@@ -85,32 +81,35 @@
             <a class="hero-ghost" href="#contact" data-vi="Gửi project ↗">Send me a project ↗</a>
             <a class="hero-ghost" href="cv/CV-Nguyen-Minh-Huy-EN.pdf" data-href-vi="cv/CV-Nguyen-Minh-Huy-VI.pdf" download data-vi="Tải CV ↓">Download CV ↓</a>
           </div>
-        <div class="stat-row">
-          <div class="glass"><b>4</b><span data-vi="Nhóm dự án đồ họa">Graphic project groups</span></div>
-          <div class="glass"><b>26</b><span data-vi="Trang Brand Book">Brand book slides</span></div>
-          <div class="glass"><b>6</b><span data-vi="Poster concept">Concept posters</span></div>
+        <h2 class="work-title" data-vi="Dự án chọn lọc">Selected work</h2>
+        <p class="best-nav"><button type="button" class="best-arrow" data-d="-1" aria-label="Previous works" data-label-vi="Dự án trước">←</button><span class="best-count" aria-live="polite">1 / 2</span><button type="button" class="best-arrow" data-d="1" aria-label="More works" data-label-vi="Dự án tiếp">→</button></p>
+        <div class="bests">
+          <a class="best" href="graphic-design.html#chocofruit" data-full="images/chocofruit-pack.webp"><img src="images/chocofruit-pack.webp" srcset="images/small/chocofruit-pack-320.webp 320w, images/small/chocofruit-pack-640.webp 640w, images/small/chocofruit-pack-1000.webp 1000w, images/chocofruit-pack.webp 1800w" sizes="(max-width: 640px) 84vw, (max-width: 960px) 56vw, 40vw" alt="Three Chocofruit bars: green apple, purple plum, cherry" data-cap-vi="Ba thanh Chocofruit: táo xanh, mận tím, cherry" width="1800" height="1433" decoding="async"><b><span data-vi="Chocofruit">Chocofruit</span><i aria-hidden="true">→</i></b><small data-vi="Brand identity · Packaging">Brand identity · Packaging</small></a>
+          <a class="best" href="graphic-design.html?poster=just-do-it#posters" data-full="images/nike-justdoit.webp"><img src="images/small/nike-justdoit-900.webp" srcset="images/small/nike-justdoit-480.webp 480w, images/small/nike-justdoit-900.webp 900w" sizes="(max-width: 640px) 84vw, (max-width: 960px) 56vw, 32vw" alt="Nike “Just do it” poster in a metro station" data-cap-vi="Poster Nike “Just do it” trong ga tàu điện" width="900" height="675" decoding="async"><b><span data-vi="Just Do It">Just Do It</span><i aria-hidden="true">→</i></b><small data-vi="Poster concept">Concept poster</small></a>
+          <a class="best" href="graphic-design.html#magazine" data-full="images/mag-fashion.webp"><img src="images/small/mag-fashion-1200.webp" srcset="images/small/mag-fashion-640.webp 640w, images/small/mag-fashion-1200.webp 1200w" sizes="(max-width: 640px) 84vw, (max-width: 960px) 56vw, 28vw" alt="Chapter opener, black-and-white fashion spread" data-cap-vi="Trang đôi mở chương 02" width="1200" height="849" decoding="async"><b><span data-vi="Magazine">Magazine</span><i aria-hidden="true">→</i></b><small data-vi="Bìa · Layout">Cover · Layout</small></a>
+          <a class="best" href="graphic-design.html?poster=erado-2022#posters" data-full="images/erado-report.webp" hidden><img src="images/small/erado-report-900.webp" srcset="images/small/erado-report-900.webp 900w, images/erado-report.webp 2000w" sizes="(max-width: 640px) 84vw, (max-width: 960px) 56vw, 50vw" alt="Two copies of the Erado annual report 2022, front and back cover" data-cap-vi="Hai cuốn annual report Erado 2022, bìa trước và bìa sau" width="900" height="675" loading="lazy" decoding="async"><b><span data-vi="Erado 2022">Erado 2022</span><i aria-hidden="true">→</i></b><small data-vi="Annual report cover">Annual report cover</small></a>
+          <a class="best" href="graphic-design.html?poster=look-up#posters" data-full="images/look-up.webp" hidden><img src="images/small/look-up-600.webp" srcset="images/small/look-up-600.webp 600w, images/small/look-up-1000.webp 1000w" sizes="(max-width: 640px) 84vw, (max-width: 960px) 56vw, 28vw" alt="“Look Up” advertorial for the Sonic Horizon festival: a raised hand above a crowd" data-cap-vi="Quảng cáo “Look Up” cho lễ hội Sonic Horizon" width="600" height="849" loading="lazy" decoding="async"><b><span data-vi="Look Up">Look Up</span><i aria-hidden="true">→</i></b><small data-vi="Magazine ad">Magazine ad</small></a>
+          <a class="best" href="graphic-design.html?poster=sony-tet#posters" data-full="images/sony-tet.webp" hidden><img src="images/small/sony-tet-900.webp" srcset="images/small/sony-tet-480.webp 480w, images/small/sony-tet-900.webp 900w, images/sony-tet.webp 1400w" sizes="(max-width: 640px) 84vw, (max-width: 960px) 56vw, 28vw" alt="Sony sound bar Tết poster: “Trọn Âm Vang Nguyên Bản Tết”" data-cap-vi="Poster Tết cho loa thanh Sony: “Trọn Âm Vang Nguyên Bản Tết”" width="900" height="773" loading="lazy" decoding="async"><b><span data-vi="Sony Tết">Sony Tết</span><i aria-hidden="true">→</i></b><small data-vi="Billboard concept">Concept billboard</small></a>
+        </div>
+        <div class="hero-about">
+          <p class="lead" data-vi="Mình làm graphic design là chính: brand identity, poster, packaging và layout. 3D là phần phụ, mình dựng thêm mockup, environment hoặc model khi dự án cần.">Graphic design is my main work: brand identity, posters, packaging and layout. 3D comes second. I build mockups, scenes or models when a project needs them.</p>
+          <ul class="facts">
+            <li><b>4</b><span data-vi="Nhóm dự án">Project groups</span></li>
+            <li><b>26</b><span data-vi="Trang Brand Book">Brand book slides</span></li>
+            <li><b>6</b><span data-vi="Poster concept">Concept posters</span></li>
+          </ul>
         </div>
       </div>
-      <div class="scene is-cv"><i class="disc ember" aria-hidden="true"></i><i class="disc sky" aria-hidden="true"></i>
-      <div class="about-right glass">
-        <h3 class="sub" data-vi="Học vấn &amp; kinh nghiệm">Education &amp; experience</h3>
-        <ol class="timeline">
-          <li><span data-vi="2022 – nay">2022 – now</span><p><b data-vi="Graphic designer tự do">Freelance graphic designer</b><small class="tl-note" data-vi="Nhận project outsource và làm đồ án cá nhân.">Outsourced client projects and personal work.</small></p></li>
-          <li><span>10/2024 – 02/2025</span><p><b data-vi="3D Modeler (Fresher)">3D Modeler (Fresher)</b><em>TD Entertainment</em><small class="tl-note" data-vi="Làm map, props và texture cho game (Teardown, Jurassic World Evolution 1 &amp; 2).">Maps, props and textures for games (Teardown, Jurassic World Evolution 1 &amp; 2).</small></p></li>
-          <li><span>2022 – 2024</span><p><b data-vi="Thiết kế Đa phương tiện">Multimedia Design</b><em>FPT Arena</em><small class="tl-note" data-vi="Bằng Diploma, loại Giỏi.">Diploma with Distinction.</small></p></li>
-          <li><span>2014 – 2021</span><p><b data-vi="Quản lý xây dựng">Construction management</b><em>HUCE</em></p></li>
-        </ol>
-        <h3 class="sub awards-title" data-vi="Giải thưởng">Awards</h3>
-        <ul class="awards">
-          <li><b data-vi="Giải nhì">2nd Place</b><span data-vi="Thử thách sáng tạo bằng AI">AI Creative Challenge</span></li>
-          <li><b data-vi="Top những sinh viên xuất sắc nhất">Among the top students</b><span data-vi="Học kỳ Summer 2024, FAI Hà Nội">Summer 2024, FAI Hanoi</span></li>
-        </ul>
-      </div>
-      </div>
-        </div>
-      </div>
-
     </section>
+
+    <!-- The two project pages -->
+    <div class="section work-next">
+        <div class="doors scene is-doors"><i class="disc ember" aria-hidden="true"></i><i class="disc sky" aria-hidden="true"></i>
+          <a class="door glass is-main" href="graphic-design.html"><span><b data-vi="Graphic design">Graphic design</b><small data-vi="Poster · Brand identity · Magazine · Illustration">Posters · Branding · Magazine · Illustration</small></span><i aria-hidden="true">→</i></a>
+          <a class="door glass" href="3d.html"><span><b>3D</b><small data-vi="Environment · Model · Animation">Environments · Models · Animation</small></span><i aria-hidden="true">→</i></a>
+        </div>
+        <p class="work-more"><a class="link" href="https://www.behance.net/huyminh32" target="_blank" rel="noopener" data-vi="Xem thêm trên Behance ↗">More on Behance ↗</a></p>
+    </div>
 
     <!-- Dual-Direction Editorial Marquee Ticker -->
     <div class="ticker-band" role="group" aria-label="Disciplines" data-label-vi="Lĩnh vực">
@@ -136,62 +135,67 @@
       </div>
     </div>
 
-    <!-- Work -->
-    <section id="work" class="section work-home">
-      <div class="section-head work-head">
-        <h2 data-vi="Dự án chọn lọc">Selected work</h2>
-        <div class="bests">
-          <a class="best" href="graphic-design.html#chocofruit"><img src="images/chocofruit-pack.webp" srcset="images/small/chocofruit-pack-320.webp 320w, images/small/chocofruit-pack-640.webp 640w, images/small/chocofruit-pack-1000.webp 1000w, images/chocofruit-pack.webp 1800w" sizes="(max-width: 640px) 92vw, (max-width: 1500px) 31vw, 460px" alt="" width="1800" height="1433" loading="lazy" decoding="async"><b><span data-vi="Chocofruit">Chocofruit</span><i aria-hidden="true">→</i></b><small data-vi="Nhận diện thương hiệu · Bao bì">Brand identity · Packaging</small></a>
-          <a class="best" href="graphic-design.html#posters"><img src="images/small/nike-justdoit-900.webp" srcset="images/small/nike-justdoit-480.webp 480w, images/small/nike-justdoit-900.webp 900w" sizes="(max-width: 640px) 92vw, (max-width: 1500px) 31vw, 460px" alt="" width="900" height="675" loading="lazy" decoding="async"><b><span data-vi="Just Do It">Just Do It</span><i aria-hidden="true">→</i></b><small data-vi="Poster concept">Concept poster</small></a>
-          <a class="best" href="graphic-design.html#magazine"><img src="images/small/mag-fashion-1200.webp" srcset="images/small/mag-fashion-640.webp 640w, images/small/mag-fashion-1200.webp 1200w" sizes="(max-width: 640px) 92vw, (max-width: 1500px) 31vw, 460px" alt="" width="1200" height="849" loading="lazy" decoding="async"><b><span data-vi="Tạp chí">Magazine</span><i aria-hidden="true">→</i></b><small data-vi="Bìa · Dàn trang">Cover · Layout</small></a>
-        </div>
-        <div class="doors scene is-doors"><i class="disc ember" aria-hidden="true"></i><i class="disc sky" aria-hidden="true"></i>
-          <a class="door glass is-main" href="graphic-design.html"><span><b data-vi="Thiết kế đồ họa">Graphic design</b><small data-vi="Poster · Nhận diện · Tạp chí · Minh họa">Posters · Branding · Magazine · Illustration</small></span><i aria-hidden="true">→</i></a>
-          <a class="door glass" href="3d.html"><span><b>3D</b><small data-vi="Bối cảnh · Mô hình · Animation">Environments · Models · Animation</small></span><i aria-hidden="true">→</i></a>
-        </div>
-        <p class="work-more"><a class="link" href="https://www.behance.net/huyminh32" target="_blank" rel="noopener" data-vi="Xem thêm trên Behance ↗">More on Behance ↗</a></p>
+    <!-- About -->
+    <section class="section about-sec" id="about">
+      <div class="about">
+        <h2 data-vi="Kinh nghiệm &amp; <i>học vấn.</i>">Experience &amp; <i>education.</i></h2>
+      <div class="scene is-cv"><i class="disc ember" aria-hidden="true"></i><i class="disc sky" aria-hidden="true"></i>
+      <div class="about-right glass">
+        <ol class="timeline">
+          <li><span data-vi="2022 – nay">2022 – now</span><p><b data-vi="Graphic designer tự do">Freelance Graphic Designer</b><small class="tl-note" data-vi="Nhận project outsource và làm đồ án cá nhân.">Outsourced client projects and personal work.</small></p></li>
+          <li><span>10/2024 – 02/2025</span><p><b data-vi="3D Modeler (Fresher)">3D Modeler (Fresher)</b><em>TD Entertainment</em><small class="tl-note" data-vi="Làm map, props và texture cho game (Teardown, Jurassic World Evolution 1 &amp; 2).">Maps, props and textures for games (Teardown, Jurassic World Evolution 1 &amp; 2).</small></p></li>
+          <li><span>2022 – 2024</span><p><b data-vi="Multimedia Design">Multimedia Design</b><em>FPT Arena</em><small class="tl-note" data-vi="Bằng Diploma, loại Giỏi.">Diploma with Distinction.</small></p></li>
+          <li><span>2014 – 2021</span><p><b data-vi="Quản lý xây dựng">Construction Management</b><em>HUCE</em></p></li>
+        </ol>
+        <h3 class="sub awards-title" data-vi="Giải thưởng">Awards</h3>
+        <ul class="awards">
+          <li><b data-vi="Giải nhì">2nd Place</b><span data-vi="Thử thách sáng tạo bằng AI, 2022">AI Creative Challenge, 2022</span></li>
+          <li><b data-vi="Top những sinh viên xuất sắc nhất">Among the top students</b><span data-vi="Học kỳ Summer 2024, FAI Hà Nội">Summer 2024, FAI Hanoi</span></li>
+        </ul>
+      </div>
+      </div>
       </div>
     </section>
 
     <!-- Skills -->
-    <section id="skills" class="section" data-dark-from>
+    <section id="skills" class="section">
       <div class="section-head"><h2 data-vi="Kỹ năng">Skills</h2></div>
       <div class="skills scene is-skills"><i class="disc ember" aria-hidden="true"></i><i class="disc sky" aria-hidden="true"></i>
         <div class="glass">
-          <h3 data-vi="Thiết kế đồ họa">Graphic design</h3>
-          <p class="what" data-vi="Poster, thiết kế tạp chí, editorial, dàn trang, retouch và chỉnh sửa ảnh">Posters, magazine design, editorial, layout, retouching and photo editing</p>
+          <h3 data-vi="Graphic design">Graphic design</h3>
+          <p class="what" data-vi="Poster, editorial, magazine, layout, retouch và chỉnh sửa ảnh">Posters, magazine design, editorial, layout, retouching and photo editing</p>
           <p class="tools">Photoshop · Illustrator · InDesign · Lightroom</p>
         </div>
-        <div class="glass">
-          <h3 data-vi="Digital painting &amp; minh họa">Digital painting &amp; illustration</h3>
-          <p class="what" data-vi="Vẽ nhân vật và bối cảnh bằng cọ, tách từng layer">Characters and scenes drawn with brushes, on separate layers</p>
+        <div class="glass" data-dark-from>
+          <h3 data-vi="Digital painting &amp; illustration">Digital painting &amp; illustration</h3>
+          <p class="what" data-vi="Vẽ character và environment bằng cọ, tách từng layer">Characters and scenes drawn with brushes, on separate layers</p>
           <p class="tools">Photoshop · Illustrator</p>
         </div>
         <div class="glass">
-          <h3 data-vi="Thương hiệu &amp; bao bì">Branding &amp; packaging</h3>
-          <p class="what" data-vi="Logo, quy chuẩn thương hiệu, bao bì &amp; dieline">Logos, brand guidelines, packs &amp; dielines</p>
+          <h3 data-vi="Branding &amp; packaging">Branding &amp; packaging</h3>
+          <p class="what" data-vi="Logo, brand guidelines, packaging &amp; dieline">Logos, brand guidelines, packs &amp; dielines</p>
           <p class="tools">Illustrator · Photoshop</p>
         </div>
         <div class="glass">
           <h3 data-vi="Motion, UI &amp; web">Motion, UI &amp; web</h3>
-          <p class="what" data-vi="Chuyển động, dựng video cơ bản, giao diện &amp; web cơ bản">Motion graphics, basic video editing, interfaces &amp; basic web</p>
+          <p class="what" data-vi="Motion graphics, video editing cơ bản, UI &amp; web cơ bản">Motion graphics, basic video editing, interfaces &amp; basic web</p>
           <p class="tools">Adobe XD · After Effects · Premiere Pro · Animate · HTML · CSS</p>
         </div>
         <div class="glass">
           <h3>3D</h3>
-          <p class="what" data-vi="Sculpting, retopology, UV, baking, texturing, rigging, environments, mockup &amp; production. Ứng dụng 3D vào mockup và bối cảnh thương hiệu.">Sculpting, retopology, UV, baking, texturing, rigging, environments, mockups &amp; production. Using 3D for mockups and brand scenes.</p>
+          <p class="what" data-vi="Sculpting, retopology, UV, baking, texturing, rigging, environments, mockup &amp; production. Ứng dụng 3D vào mockup và environment cho brand.">Sculpting, retopology, UV, baking, texturing, rigging, environments, mockups &amp; production. Using 3D for mockups and brand scenes.</p>
           <p class="tools">Blender · Substance 3D Painter</p>
         </div>
         <div class="skills-ai glass">
           <div class="ai-head">
             <h3 data-vi="Làm việc cùng AI">Working with AI</h3>
-            <p class="what" data-vi="AI giúp mình làm nhanh hơn. Mình ra đề, chọn hướng và duyệt từng bước.">AI helps me work faster. I set the brief, choose the direction and approve each step.</p>
+            <p class="what" data-vi="AI giúp mình làm nhanh hơn. Mình ra brief, chọn hướng và duyệt từng bước.">AI helps me work faster. I set the brief, choose the direction and approve each step.</p>
             <p class="tools">Claude · ChatGPT / Codex · Gemini</p>
           </div>
           <ul>
-            <li><b data-vi="Brief &amp; prompt">Briefs &amp; prompts</b><span data-vi="Biến yêu cầu của khách thành đề bài rõ cho ảnh, bố cục và code.">Turning a client request into a clear brief for images, layout and code.</span></li>
+            <li><b data-vi="Brief &amp; prompt">Briefs &amp; prompts</b><span data-vi="Biến yêu cầu của khách thành brief rõ cho ảnh, bố cục và code.">Turning a client request into a clear brief for images, layout and code.</span></li>
             <li><b data-vi="Phối hợp nhiều AI">Several AIs, one process</b><span data-vi="Chia vai cho từng AI, cho đánh giá chéo, rồi tự chốt.">Giving each AI a role, letting them review each other, then making the call.</span></li>
-            <li><b data-vi="Xử lý ảnh">Image work</b><span data-vi="Retouch, tách nền, vẽ lại bối cảnh, phóng lớn và làm nét.">Retouching, cut-outs, repainted backgrounds, upscaling and sharpening.</span></li>
+            <li><b data-vi="Xử lý ảnh">Image work</b><span data-vi="Retouch, tách nền, vẽ lại environment, phóng lớn và làm nét.">Retouching, cut-outs, repainted backgrounds, upscaling and sharpening.</span></li>
             <li><b data-vi="Thiết kế web bằng AI">AI web design</b><span data-vi="Lên bố cục, viết code và thử trên nhiều cỡ màn hình cùng AI. Trang này là một ví dụ.">Layout, code and testing across screen sizes with AI. This site is one example.</span></li>
           </ul>
         </div>
@@ -212,12 +216,12 @@
           <div class="paths">
             <div class="path">
               <h3 data-vi="Đang tuyển full-time?">Hiring full-time?</h3>
-              <p data-vi="Thương hiệu, poster, bao bì và dàn trang là chính. CV gọn trong một trang.">Brand, posters, packaging and layout first. The CV fits on one page.</p>
+              <p data-vi="Branding, poster, packaging và layout là chính. CV gọn trong một trang.">Brand, posters, packaging and layout first. The CV fits on one page.</p>
               <p class="path-go"><a href="cv/CV-Nguyen-Minh-Huy-EN.pdf" data-href-vi="cv/CV-Nguyen-Minh-Huy-VI.pdf" download data-vi="Tải CV (PDF) ↓">Download CV (PDF) ↓</a><a href="cv/CV-Nguyen-Minh-Huy-EN.png" data-href-vi="cv/CV-Nguyen-Minh-Huy-VI.png" download data-vi="Bản ảnh PNG">PNG image</a></p>
             </div>
             <div class="path is-main">
               <h3 data-vi="Cần người làm project?">Need a project done?</h3>
-              <ul><li data-vi="Logo &amp; nhận diện">Logo &amp; identity</li><li data-vi="Poster &amp; key visual">Posters &amp; key visuals</li><li data-vi="Bao bì &amp; dieline">Packaging &amp; dielines</li><li data-vi="Dàn trang">Editorial layout</li><li data-vi="Mockup 3D">3D mockups</li></ul>
+              <ul><li data-vi="Logo &amp; brand identity">Logo &amp; identity</li><li data-vi="Poster &amp; key visual">Posters &amp; key visuals</li><li data-vi="Packaging &amp; dieline">Packaging &amp; dielines</li><li data-vi="Layout">Editorial layout</li><li data-vi="Mockup 3D">3D mockups</li></ul>
               <p data-vi="Gửi brief → nhận báo giá theo brief → làm và chỉnh sửa → nhận file. &lt;strong&gt;Phản hồi trong 24 giờ.&lt;/strong&gt;">Send a brief → get a quote based on it → design and revisions → final files. <strong>Reply within 24 hours.</strong></p>
               <p class="path-go"><a href="mailto:mhuy14195@gmail.com?subject=Project%20brief&amp;body=Hi%20Huy%2C%0A%0AWhat%20I%20need%3A%0ASize%20/%20format%3A%0ADeadline%3A%0ABudget%20%28optional%29%3A%0AReferences%3A%0A" data-href-vi="mailto:mhuy14195@gmail.com?subject=G%E1%BB%ADi%20brief%20project&amp;body=Ch%C3%A0o%20Huy%2C%0A%0AC%E1%BA%A7n%20l%C3%A0m%3A%0AK%C3%ADch%20th%C6%B0%E1%BB%9Bc%20/%20%C4%91%E1%BB%8Bnh%20d%E1%BA%A1ng%3A%0ADeadline%3A%0ANg%C3%A2n%20s%C3%A1ch%20%28n%E1%BA%BFu%20c%C3%B3%29%3A%0A%E1%BA%A2nh%20tham%20kh%E1%BA%A3o%3A%0A" data-vi="Gửi brief qua email ↗">Email a brief ↗</a></p>
             </div>
@@ -236,7 +240,6 @@
 
   <footer class="foot">
     <span>© Nguyen Minh Huy<span id="views" hidden></span></span>
-    <button type="button" class="motion-btn" id="motion-btn" aria-pressed="true"><span data-vi="Chuyển động">Motion</span><i aria-hidden="true"></i></button>
     <span data-vi="Graphic Design — Hà Nội">Graphic Design — Hanoi</span>
   </footer>
 
@@ -256,6 +259,7 @@
   </dialog>
 
   <script src="js/script.js"></script>
+  <script src="js/glass.js"></script>
   <script src="js/sound.js"></script>
   <!-- Visit counter: goatcounter.com, no cookies -->
   <script data-goatcounter="https://mhuy14.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

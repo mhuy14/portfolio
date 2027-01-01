@@ -1,0 +1,102 @@
+/* ============================================================
+   THE TWO PROJECT PAGES: graphic-design.html, 3d.html
+   ============================================================ */
+
+/* Titles in the scale of the home headline */
+.work-page .section-head h1 { font-size: clamp(2.3rem, 12.6vw, 5rem); letter-spacing: -.048em; }
+@media (min-width: 641px) { .work-page .section-head h1 { font-size: clamp(4rem, 9vw, 8.75rem); line-height: .94; } }
+
+/* The glass rim is up to 19px thick: whatever stands on a pane starts clear of it */
+.deck, .env-item { padding: clamp(24px, 2.4vw, 30px); }
+.proc { padding: clamp(24px, 3vw, 34px); }
+/* Model cards work like the film card below them: the picture runs to the edge, the text keeps clear of the rim */
+.model { padding: 0 0 28px; }
+.model .slot { border: 0; border-radius: 28px 28px 16px 16px; }
+.model > :not(.slot, .frost) { margin-inline: 26px; }
+.model h3 { margin-top: 18px; }
+.model > .tags { margin-top: 10px; }
+.clip-more { padding-bottom: 32px; }
+
+/* The switch above each picture already names both views; the labels stay for screen readers */
+.env-badge { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 961px) and (max-width: 1240px) {
+  .project-text .env-nav { gap: 5px; }
+  .project-text .env-nav a { flex: 1 1 auto; padding-inline: 8px; font-size: 12px; text-align: center; white-space: nowrap; }
+  html[lang="vi"] .project-text .env-nav a { flex-basis: 30%; }
+  .proc-who { gap: 6px; }
+  .proc-pill { padding-inline: 11px; }
+}
+
+/* One column: title and one paragraph, then the work, then the notes about it */
+@media (max-width: 960px) {
+  .project { row-gap: 0; }
+  .project-text { display: contents; }
+  .project-text > *, .project > * { min-width: 0; }
+  .project-text > :is(.case, .hint, .more, .tags) { order: 2; }
+  .project-text > .is-info { display: none; }   /* the details card now stands under its poster */
+  .project-text > .env-nav, #posters .hint { order: 0; }
+  .project > :not(.project-text) { order: 1; margin-top: 28px; }
+  #models { row-gap: 0; }
+  #models > .is-models { order: 3; }
+  #models > .is-clip { order: 4; }
+  #models > .project-text > :is(.case, .tags) { order: 5; }   /* only the hint stands right above the cards */
+  .project > * > .case { margin-top: 40px; }
+  .is-a { --up: 14px; }
+}
+@media (max-width: 960px) and (hover: hover) { #chocofruit .hint { order: 0; } }   /* it speaks of the strip below */
+
+@media (max-width: 640px) {
+  .work-page { padding-top: 30px; }
+  .work-page .section-head { padding-bottom: 20px; gap: 16px; }
+  .project { padding-block: 30px 40px; }
+  .project > :not(.project-text) { margin-top: 24px; }
+
+  /* Chips fill their row, no single one left over */
+  .env-nav { gap: 5px; }
+  .env-nav a { flex: 1 1 auto; padding-inline: 8px; font-size: 12px; text-align: center; white-space: nowrap; }
+  html[lang="vi"] .project-text .env-nav a { flex-basis: 30%; }   /* five longer names: three and two */
+  #top .section-head .env-nav { flex: 1 1 auto; }
+
+  .mode-switch button { padding-inline: 9px; }
+
+  /* Brand book: number and button share a line, the caption has its own */
+  .deck-bar { gap: 8px 12px; }
+  .deck-meta { display: contents; }
+  .deck-caption { order: 3; flex: 1 1 100%; }
+
+  /* Magazine: every page takes the full width */
+  .project-media.magazine-spreads { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+  /* Models: two in a row, the picture runs to the edge of the card */
+  .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; grid-auto-flow: dense; }
+  .model { padding-bottom: 24px; border-radius: 26px; }
+  .model .slot { aspect-ratio: 1; border-radius: 26px 26px 14px 14px; }
+  .model > :not(.slot, .frost) { margin-inline: 22px 20px; }
+  .model .preview-img[src*="robot"] { object-fit: contain; background: #87bfb6; }   /* its arms stay whole, on the picture's own colour */
+  .model h3 { margin-top: 14px; }
+  .model > p { font-size: 13px; line-height: 1.45; }
+  .model > .tags { letter-spacing: .03em; }
+  .model .play-pill { padding: 5px 9px; right: 7px; bottom: 7px; }
+  .model:has(iframe) { grid-column: 1 / -1; }   /* an open viewer gets the whole width */
+  .model:has(iframe) .slot { aspect-ratio: 4 / 3; }
+
+  .clip-cap { padding: 18px 24px 6px; align-items: flex-start; gap: 14px; }
+  .clip-cap b { font-family: var(--font-title); font-size: 1.2rem; line-height: 1.2; }
+  .clip-cap small { font-size: 13px; margin-top: 4px; }
+  .clip-more { padding: 10px 24px 30px 72px; }
+}
+@media (max-width: 359px) {
+  .section-head .env-nav:has(:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+  .model-grid { grid-template-columns: minmax(0, 1fr); }
+  .model .slot { aspect-ratio: 16 / 10; }
+}
+
+/* End of a project page: the next step, right after the last work */
+.next-step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; margin: clamp(28px, 4vw, 60px) 0 clamp(20px, 2.6vw, 36px); padding: clamp(30px, 3.6vw, 54px) clamp(26px, 3.6vw, 56px); border-radius: var(--radius-lg); }
+.next-step h2 { margin: 0; font-family: var(--font-title); font-size: clamp(1.9rem, 4.4vw, 4rem); line-height: 1.04; letter-spacing: -.04em; }
+.next-step h2 i { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -.03em; color: #ff8a62; }
+.next-go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin: 0; }
+.next-main { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: #c4371a; color: #fff; font-weight: 600; text-decoration: none; }
+.copy-mail { padding-inline: 0; border-width: 0 0 1px; background: none; font-family: inherit; line-height: inherit; cursor: pointer; }
+.next-main:hover { background: #a92d13; }

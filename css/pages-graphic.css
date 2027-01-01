@@ -1,0 +1,101 @@
+/* The three-bar photo is squarer than the other slides: show it whole, on its own backdrop colour */
+.deck-stage-btn img[src$="chocofruit-pack.webp"] { object-fit: contain; }
+.deck-stage-btn:has(img[src$="chocofruit-pack.webp"]) { background: linear-gradient(90deg, #c6b8a4 12%, #afa292 88%); }
+/* Two small notes under Magazine read as one pair */
+#magazine .hint + .hint { margin-top: 4px; }
+@media (min-width: 641px) and (max-width: 1100px) { .deck-caption { white-space: normal; overflow: visible; min-height: 2.8em; } }
+
+/* A mouse clicks, a finger taps */
+.by-touch { display: none; }
+@media (hover: none) { .by-touch { display: inline; } .by-mouse { display: none; } }
+
+/* ---------- 02 Posters: the whole width, every picture uncropped ----------
+   --r is the picture's width / height. In a row, width follows --r, so all pictures in it are equally tall:
+   three and three on a wide screen, pairs on a tablet, one by one on a phone (the two tall ones share a row) */
+.poster-grid { display: flex; flex-wrap: wrap; gap: 30px clamp(14px, 2vw, 24px); perspective: none; }
+.pick { flex: var(--r) 1 calc(var(--r) * 24%); min-width: 0; display: flex; flex-direction: column; gap: 13px; border: 0; border-radius: 0; overflow: visible; background: none; text-align: left; transform: none; transform-style: flat; }
+.pick::after { content: none; }
+.pick-pic {
+  position: relative; display: block; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-2); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 16px 30px -20px rgba(60, 26, 12, .5);
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .42s var(--ease-expo), box-shadow .26s ease;
+}
+.pick .pick-pic img { width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover; }
+.pick-pic::after { content: "↗"; position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(28, 22, 19, .78); color: #fff; font: 600 17px/1 var(--font-text); opacity: 0; transition: opacity .22s ease; }
+.pick-pic::before { content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .28), transparent 60%); transition: opacity .35s ease; }
+.pick:focus-visible .pick-pic::after { opacity: 1; }
+@media (hover: hover) {
+  .pick:hover .pick-pic::before, .pick:hover .pick-pic::after { opacity: 1; }
+  .pick:hover .pick-pic { box-shadow: 0 0 0 1px rgba(255, 255, 255, .8), 0 22px 36px -20px rgba(60, 26, 12, .6); }
+}
+.pick:focus-visible { outline-offset: 6px; border-radius: var(--radius-md); }
+.pick-name { display: block; padding-inline: 4px; line-height: 1.35; }
+.pick-name b { display: block; font-family: var(--font-title); font-weight: 800; font-size: 1.15rem; letter-spacing: -.02em; }
+.pick-name span { font-size: 13.5px; color: var(--ink-soft); }
+@media (min-width: 961px) {
+  #posters { grid-template-columns: minmax(0, 1fr); row-gap: 38px; }
+  #posters .project-text { position: static; display: grid; grid-template-columns: minmax(280px, .37fr) minmax(0, .63fr); column-gap: clamp(32px, 5vw, 72px); }
+  #posters .project-index { grid-column: 1 / -1; }
+  #posters h2 { grid-row: 2 / 5; }
+  #posters .project-text > p { grid-column: 2; max-width: 62ch; }
+  #posters .tags { margin-top: 16px; }
+}
+@media (max-width: 960px) { .pick { flex-basis: calc(var(--r) * 34%); } }
+@media (max-width: 640px) {
+  .poster-grid { gap: 24px 14px; }
+  .pick { flex-basis: 100%; gap: 10px; }
+  .pick.is-tall { flex: var(--r) 1 0; }
+}
+
+/* ---------- The open poster: picture and notes side by side, one sheet on phones and tablets ---------- */
+.lb-body, .lb-stage { display: contents; }
+.lb-zoom, .lb-step span { display: none; }
+.lightbox:not(.is-poster) .poster-notes { display: none; }
+html:has(.is-poster[open]) { overflow: hidden; }
+html:has(.is-poster[open]) body { padding-right: var(--bar, 0px); }   /* the scrollbar's room, so nothing shifts */
+.lightbox.is-poster { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; color: #f3efe7; transition-duration: .18s, .22s, .22s, .22s; transition-timing-function: cubic-bezier(.22, 1, .36, 1); }
+.lightbox.is-poster::backdrop { background: rgba(14, 12, 11, .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition-duration: .18s; }
+.is-poster .lightbox-cap { display: none; }
+.is-poster .lightbox-frame { display: grid; grid-template: "count close" 60px "body body" minmax(0, 1fr) "prev next" auto / 1fr 1fr; height: 100%; background: #171412; }
+.is-poster .lb-count { grid-area: count; align-self: center; margin: 0; padding-left: 22px; text-align: left; font-size: 15px; }
+.lightbox.is-poster .close { grid-area: close; position: static; align-self: center; justify-self: end; margin-right: 12px; width: 44px; height: 44px; }
+.is-poster .lb-body { grid-area: body; display: block; overflow-y: auto; overscroll-behavior: contain; }
+.is-poster .lb-stage { display: block; position: relative; padding: 0 12px; }
+.is-poster .lb-stage img { width: 100%; max-width: none; height: auto; max-height: 72dvh; aspect-ratio: var(--r); object-fit: contain; border-radius: 0; box-shadow: none; }
+.is-poster .lb-stage::before { content: ""; position: absolute; z-index: -1; inset: 0 12px; background: var(--thumb, none) center / contain no-repeat; }
+.is-poster .lb-stage { z-index: 0; }
+.poster-notes { padding: 24px 22px 30px; }
+.poster-notes h3 { font-family: var(--font-title); font-weight: 800; font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1.08; letter-spacing: -.03em; }
+.poster-notes small { display: block; margin-top: 8px; font: 400 14.5px/1.4 var(--font-text); letter-spacing: 0; color: var(--ink-soft); }
+.poster-notes .case { grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 20px; font-size: 15px; line-height: 1.58; }
+.poster-notes dd + dt { margin-top: 14px; }
+.has-set.is-poster .lb-step { position: static; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; height: 50px; margin: 10px 12px max(12px, env(safe-area-inset-bottom)); padding: 0 18px; border-radius: 999px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 15px; font-weight: 600; }
+.is-poster .lb-step.is-prev { grid-area: prev; margin-right: 6px; }
+.is-poster .lb-step.is-next { grid-area: next; margin-left: 6px; flex-direction: row-reverse; }
+.is-poster .lb-step span { display: inline; }
+.is-poster .lb-step svg { width: 20px; height: 20px; }
+@media (hover: hover) { .has-set.is-poster .lb-step:hover { background: var(--accent-fill); } }
+
+@media (min-width: 961px) {
+  .lightbox.is-poster { width: min(1120px, 94vw); height: min(90vh, 780px); }
+  .is-poster .lightbox-frame { grid-template: "pic count close" 64px "pic notes notes" minmax(0, 1fr) "pic prev next" auto / minmax(0, 64fr) minmax(0, 18fr) minmax(0, 18fr); border-radius: 24px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 40px 90px -20px rgba(0, 0, 0, .7); }
+  .is-poster .lb-body { display: contents; }
+  .is-poster .lb-stage { grid-area: pic; padding: 20px; min-width: 0; min-height: 0; background: #0e0c0b; cursor: zoom-in; }
+  .is-poster .lb-stage img { height: 100%; max-height: none; aspect-ratio: auto; }
+  .is-poster .lb-stage::before { inset: 20px; }
+  .is-poster .poster-notes { grid-area: notes; overflow-y: auto; overscroll-behavior: contain; padding: 10px 26px 24px; }
+  .is-poster .lb-count { padding-left: 26px; }
+  .is-poster .lb-zoom { grid-area: pic; align-self: end; justify-self: end; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; margin: 14px; border: 0; border-radius: 50%; background: rgba(28, 22, 19, .8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); color: #fff; cursor: pointer; }
+  .lb-zoom:hover { background: var(--accent-fill); }
+  .lb-zoom svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .lb-zoom[aria-pressed="true"] .plus { opacity: 0; }
+  .is-zoomed .lb-stage { overflow: auto; padding: 0; cursor: grab; }
+  .is-zoomed .lb-stage:active { cursor: grabbing; }
+  .is-zoomed .lb-stage img { width: auto; height: auto; }
+  .is-zoomed .lb-stage::before { content: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox.is-poster { transform: scale(.97); }
+  .lightbox.is-poster[open] { transform: none; }
+  @starting-style { .lightbox.is-poster[open] { opacity: 0; transform: scale(.97); } }
+}
+@media (prefers-reduced-motion: reduce) { .lightbox.is-poster, .lightbox.is-poster::backdrop, .pick-pic { transition: none; } }

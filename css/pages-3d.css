@@ -1,0 +1,35 @@
+/* 3d.html only, after pages.css */
+
+/* The blockout pictures are cropped 0.5% inside Blender's camera frame, to leave its orange line out.
+   The final render gets the same crop, so both halves of the slider meet on the same spot. */
+.env-stage .env-layer.final img { transform: scale(1.0101); }
+
+/* Phones: "View 3D" sits under the picture, not on the character's feet. Picture and label are one button. */
+@media (max-width: 640px) {
+  .model .slot:not(:has(iframe)) { aspect-ratio: auto; height: auto; background: none; overflow: visible; }
+  .model .embed-facade { display: block; height: auto; background: none; overflow: visible; border-radius: 26px 26px 22px 22px; }
+  .model .preview-img { display: block; height: auto; aspect-ratio: 1; border-radius: 26px 26px 14px 14px; }
+  .model .embed-facade:hover .preview-img { transform: none; }
+  .model .play-pill { position: static; display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 10px 14px 0; padding: 0 12px; font-size: 13px; }
+}
+@media (max-width: 359px) {
+  .model .preview-img { aspect-ratio: 16 / 10; }
+}
+
+/* Model cards: one short line of "Teen Titans Go! fan art · N/6"; on phones the text keeps its balance and the card gives up a little padding */
+.model > p { text-wrap: balance; }
+@media (max-width: 640px) {
+  .model > :not(.slot, .frost) { margin-inline: 16px 14px; }
+  .model { padding-bottom: 20px; }
+}
+
+/* Hints say "Click" with a mouse and "Tap" on a touch screen */
+.for-touch { display: none; }
+@media (hover: none) {
+  .for-mouse { display: none; }
+  .for-touch { display: inline; }
+}
+
+/* Drag-to-compare: only the round handle (48px) takes a drag, so a vertical swipe on the picture or the thin line scrolls the page */
+.env-split { pointer-events: none; }
+.env-split i { pointer-events: auto; touch-action: pan-y; }

@@ -1,0 +1,193 @@
+/* ============================================================
+   HOME LAYOUT: the words on the left, the works on the right.
+   Below the first screen three columns run down the page (--cols); in every part one block is clearly the largest
+   ============================================================ */
+:root { --u: calc(min(100vw, 1560px) / 1440); --gap: calc(28 * var(--u)); --cols: minmax(0, 400fr) minmax(0, 510fr) minmax(0, 364fr); }
+.hero { padding-bottom: 0; }
+.hero h1 { max-width: none; }
+.intro .hero-topbar { border: 0; padding: 0; }
+.best { display: flex; flex-direction: column; }
+.best img { flex: 1 1 auto; min-height: 0; }
+.has-lens .best b { margin-top: 18px; }
+.best b, .best small { padding-inline: 4px; }
+.work-title { font-family: var(--font-title); font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+.best-nav { margin: 0; }
+
+@media (min-width: 961px) {
+  /* The first screen also follows the window height, so the three works and the arrows stay in view */
+  .hero { padding-top: 22px; --u: calc(min(100vw, 1560px, 154svh) / 1440); }
+  .is-stage { display: grid; grid-template-columns: minmax(0, 624fr) minmax(0, 636fr); column-gap: calc(42 * var(--u));
+    grid-template-rows: auto auto auto 1fr auto;
+    --er: calc(190 * var(--u)); --ex: calc(50% + 36 * var(--u)); --ey: calc(212 * var(--u));
+    --sr: calc(84 * var(--u)); --sx: calc(100% - 4 * var(--u)); --sy: calc(100% - 128 * var(--u)); }
+  .intro { grid-area: 1 / 1; padding-top: calc(14 * var(--u)); }
+  .intro .hero-topbar { justify-content: flex-start; flex-wrap: nowrap; gap: 20px; margin-bottom: 8px; }
+  .intro .role { margin-bottom: 8px; }
+  .intro :is(.who, .hero-loc, .role b, .role span, .eyebrow) { white-space: nowrap; }
+  .hero h1 { grid-area: 2 / 1; z-index: 3; pointer-events: none; margin-top: calc(20 * var(--u)); font-size: calc(108 * var(--u)); line-height: .94; white-space: nowrap; }
+  .hero h1 .line-mask { margin-right: -.12em; padding-right: .12em; }
+  .hero-actions { grid-area: 3 / 1; display: flex; flex-wrap: nowrap; align-items: center; gap: calc(24 * var(--u)); padding-top: calc(24 * var(--u)); }
+  .hero-cta { font-size: max(14px, calc(16 * var(--u))); padding: calc(16 * var(--u)) calc(30 * var(--u)); min-height: 44px; }
+  .hero-actions > a { white-space: nowrap; }
+  .hero-about { grid-area: 4 / 1 / 6 / 2; align-self: end; padding: calc(22 * var(--u)) 0 6px; }
+  .work-title { grid-area: 1 / 2; align-self: start; display: flex; align-items: center; height: 44px; font-size: calc(26 * var(--u)); }   /* title and arrows stand on the works they turn */
+  .best-nav { grid-area: 1 / 2; align-self: start; justify-self: end; gap: 4px; height: 44px; }
+  .best-nav .best-arrow { width: 44px; height: 44px; } .best-nav .best-count { min-width: 2.8em; }
+  .bests { grid-area: 1 / 2 / 6 / 3; align-self: start; margin: 52px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(16 * var(--u)) calc(36 * var(--u)); }
+  .best img { flex: none; aspect-ratio: auto; height: calc(176 * var(--u)); }
+  .best:nth-child(3n+1) { grid-area: 1 / 1 / 2 / 3; } .best:nth-child(3n+1) img { height: calc(366 * var(--u)); }
+  .best:nth-child(3n+2) { grid-area: 2 / 1; }
+  .best:nth-child(3n) { grid-area: 2 / 2; }
+  .has-lens .best b { margin-top: 12px; }
+}
+
+@media (min-width: 961px) and (max-height: 690px) { .hero { --u: calc(min(100vw, 142svh) / 1440); } .hero-about { padding-top: 10px; } }   /* very low windows */
+
+/* Who Huy is, in three sentences and three figures. On phones it follows the strip of works */
+.hero-about .lead { max-width: none; font-size: 16px; line-height: 1.55; text-wrap: balance; }
+.facts { display: flex; gap: 18px; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.facts li { display: flex; align-items: center; gap: 10px; }
+.facts b { font-family: var(--font-title); font-weight: 800; font-size: 32px; line-height: 1; letter-spacing: -.03em; color: var(--accent-text); }
+.facts span { font-size: 13px; font-weight: 500; line-height: 1.25; }
+@media (min-width: 961px) {
+  .hero-about .lead { font-size: max(14px, calc(18 * var(--u))); line-height: 1.5; }
+  .facts { justify-content: space-between; gap: calc(24 * var(--u)); }
+  .facts b { font-size: calc(38 * var(--u)); }
+  .facts span { font-size: max(12.5px, calc(14.5 * var(--u))); white-space: nowrap; }
+}
+@media (max-width: 640px) {
+  .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; }
+  .facts li { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .facts span { max-width: 8em; }
+}
+
+/* Two doors: the main one takes the width of the two first columns */
+.work-next { padding-top: clamp(40px, 4.4vw, 64px); padding-bottom: clamp(36px, 4vw, 56px); }
+.work-next .doors { max-width: none; margin: 0; }
+.work-next .work-more { margin-top: 18px; text-align: right; }
+@media (min-width: 961px) {
+  .work-next .doors { grid-template-columns: minmax(0, 938fr) minmax(0, 364fr); gap: var(--gap); }
+  .work-next .door b { font-size: calc(44 * var(--u)); }
+  .work-next .door { padding: 26px 34px; }
+}
+
+/* About: the title, then the record as one wide block: two columns of work and study, the awards under them */
+.about-sec { padding-bottom: 0; padding-top: clamp(56px, 7vw, 100px); }
+@media (min-width: 961px) {
+  .about h2 { font-size: calc(72 * var(--u)); margin-bottom: 34px; }
+  .about-right { padding: 20px 40px 26px; }
+  .about-right :is(.timeline, .awards) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
+  .about-right .timeline li { grid-template-columns: calc(206 * var(--u)) minmax(0, 1fr); gap: 20px; padding: 20px 0; }
+  .about-right .timeline li:nth-last-child(-n+2) { border-bottom: 0; }
+  .about-right .timeline li > span { font-family: var(--font-title); font-size: calc(21 * var(--u)); letter-spacing: -.02em; color: var(--ink); padding: 0; line-height: 1.2; }
+  .about-right .timeline p b { font-size: 18px; }
+  .about-right .tl-note { font-size: 14.5px; text-wrap: balance; }
+  .about-right .awards li { flex-direction: column; gap: 2px; border: 0; }
+  .about-right .awards li span { text-align: left; }
+  .about-right .awards-title { margin-top: 10px; }
+  .is-cv { --er: calc(150 * var(--u)); --up: calc(84 * var(--u)) !important; margin: 0 !important; }
+}
+
+/* Skills: the title and the main skill interlock, like the headline and the tall block above */
+#skills .section-head { border: 0; margin: 0; padding: 0; }
+@media (min-width: 961px) {
+  #skills { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #skills .section-head, #skills .skills { grid-area: 1 / 1; }
+  #skills .section-head { align-self: start; z-index: 2; pointer-events: none; }
+  #skills .section-head h2 { font-size: calc(140 * var(--u)); line-height: .94; }
+  #skills .skills { margin: 0; grid-template-columns: var(--cols); gap: 20px var(--gap); grid-template-rows: calc(138 * var(--u)) auto auto auto;
+    --ex: calc(1190 * var(--u)); --ey: calc(118 * var(--u)); --er: calc(104 * var(--u)); }
+  #skills .skills > .glass { grid-column: auto; padding: 26px 28px; }
+  #skills .skills > .glass:nth-of-type(1) { grid-area: 1 / 2 / 3 / 3; padding: 36px 38px; }
+  #skills .skills > .glass:nth-of-type(1) h3 { font-family: var(--font-title); font-size: calc(80 * var(--u)); line-height: .94; letter-spacing: -.045em; margin-bottom: 26px; }
+  html[lang="vi"] #skills .section-head h2 { font-size: calc(108 * var(--u)); }
+  html[lang="vi"] #skills .skills > .glass:nth-of-type(1) h3 { font-size: calc(74 * var(--u)); line-height: 1.02; text-wrap: balance; }
+  #skills .skills > .glass:nth-of-type(1) .what { font-size: calc(23 * var(--u)); line-height: 1.42; text-wrap: pretty; }
+  #skills .skills > .glass:nth-of-type(1) .tools { font-size: max(13px, calc(16 * var(--u))); }
+  #skills .skills > .glass:nth-of-type(2) { grid-area: 2 / 1; }
+  #skills .skills > .glass:nth-of-type(3) { grid-area: 3 / 1; }
+  #skills .skills > .glass:nth-of-type(4) { grid-area: 2 / 3; }
+  #skills .skills > .glass:nth-of-type(5) { grid-area: 3 / 2 / 4 / 4; }
+  #skills .skills > .skills-ai { grid-area: 4 / 1 / 5 / 4; grid-template-columns: calc((100% + 56px - 2 * var(--gap)) * 400 / 1274 - 28px) minmax(0, 1fr); gap: var(--gap); }
+  #skills .skills-ai ul { padding-left: 28px; }
+}
+
+/* Contact: the large headline, then the project block as the dominant one */
+@media (min-width: 961px) {
+  .contact-chamber { padding: 64px 56px 52px; }
+  .contact-title { font-size: calc(104 * var(--u)); line-height: .96; margin-bottom: 36px; }
+  .contact-title i { display: block; }
+  .contact-content { display: grid; grid-template-columns: minmax(0, 400fr) minmax(0, 780fr); column-gap: var(--gap); grid-template-rows: auto auto auto 1fr; }
+  .contact-content > :is(.eyebrow, .contact-title) { grid-column: 1 / 3; }
+  .contact-row { grid-area: 3 / 1; flex-direction: column; align-items: flex-start; }
+  .contact .big { font-size: calc(34 * var(--u)); }
+  .contact-links { grid-area: 4 / 1; align-self: end; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 12px 32px; }
+  .paths { grid-area: 3 / 2 / 5 / 3; margin: 0; grid-template-columns: minmax(0, 470fr) minmax(0, 330fr); gap: 16px; align-items: end; }
+  .path.is-main { order: -1; padding: 30px 32px; min-height: 300px; }
+  .path.is-main h3 { font-family: var(--font-title); font-size: 34px; letter-spacing: -.035em; line-height: 1.05; }
+}
+
+@media (min-width: 961px) and (max-width: 1240px) {
+  .intro .role { gap: 0 14px; font-size: 1.1rem; margin-bottom: 4px; } .intro .role span { font-size: 14px; }
+  .intro .eyebrow { font-size: 11px; letter-spacing: .05em; }
+  .hero-actions { gap: 14px; } .hero-actions .hero-ghost { font-size: 13px; letter-spacing: -.01em; }
+  .hero-cta { padding-inline: 20px; }
+  .best-nav .best-arrow { width: 38px; height: 38px; }
+}
+
+/* Phone and tablet: the large block first, then the two smaller ones step right and left */
+@media (max-width: 960px) {
+  .is-stage { --er: 84px; --ex: calc(100% - 34px); --ey: 462px; --sr: 54px; --sx: 6px; --sy: 62%; }
+  .hero h1 { font-size: clamp(2.2rem, 13.8vw, 7rem); margin: 18px 0 20px; }
+  .hero h1 .line-mask { white-space: nowrap; }
+  .intro .hero-topbar { margin-bottom: 14px; }
+  .intro .eyebrow { font-size: 11.5px; letter-spacing: .07em; }
+  .hero-actions { gap: 16px 20px; }
+  .hero-cta { margin-right: 20%; white-space: nowrap; }
+  .work-next .work-more { text-align: left; }
+}
+@media (min-width: 641px) and (max-width: 960px) {
+  .is-stage { --ey: 660px; }
+  .hero-cta { margin-right: 0; }
+}
+
+/* Where each picture is cut */
+.best img[src*="mag-fashion"] { object-position: 50% 14%; }
+.best img[src*="erado-report"] { object-position: 48% 50%; }
+.best img[src*="chocofruit"] { object-position: 62% 50%; }
+.best img[src*="look-up"] { object-position: 50% 10%; }
+.best img[src*="sony-tet"] { object-position: 0% 0; }
+
+/* The main skill stays ember with white words on the light page too: the page turns dark one row further down */
+#skills .skills > .glass:nth-of-type(1) { --ink: #fff; --muted: #fff; color: #fff; --veil: linear-gradient(125deg, rgba(196, 55, 26, .96), rgba(160, 40, 14, .9)); }
+
+/* No single word left alone on the last line */
+.skills > .glass:nth-of-type(n+2) .what, .skills .tools, .skills-ai li span, .door small { text-wrap: balance; }
+.path p { text-wrap: pretty; } .path h3 { text-wrap: balance; }
+@media (min-width: 961px) and (max-width: 1400px) { .path:not(.is-main) { padding-inline: 18px; } .path:not(.is-main) h3 { font-size: 17px; letter-spacing: -.03em; } .path-go a { white-space: nowrap; } }
+@media (max-width: 340px) { .is-stage { --er: 64px; --ex: calc(100% - 14px); } .intro .eyebrow { font-size: 11px; letter-spacing: 0; white-space: nowrap; } }
+/* The orange Skills card keeps light text even before the page turns dark */
+.skills > .glass:nth-of-type(1), .skills > .glass:nth-of-type(1) :is(h3, p) { color: #fff; }
+
+/* Phones and tablets: Selected work is one swipe strip with all six works. All of it is plain CSS, so it is right before any script runs */
+@media (max-width: 960px) {
+  /* one row above the strip: the title keeps the row's height and the arrows are drawn back up into it */
+  .is-stage .work-title { display: flex; align-items: center; height: 44px; margin: 36px 166px 0 0; font-size: clamp(1.2rem, 6.2vw, 1.6rem); line-height: 1.05; }
+  .is-stage .best-nav { position: relative; z-index: 1; width: max-content; justify-content: flex-end; margin: -44px 0 0 auto; gap: 4px; }
+  .best-nav .best-arrow { width: 44px; height: 44px; }
+  .best-nav .best-count { min-width: 4.1em; }
+  .best-arrow[aria-disabled="true"] { opacity: .35; cursor: default; transform: none; }
+  .is-stage .bests { display: flex; min-width: 0; align-items: flex-start; gap: 14px; margin: 8px calc(-1 * var(--pad)) 14px; padding: 8px var(--pad) 14px;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; scrollbar-width: none; }
+  .bests::-webkit-scrollbar { display: none; }
+  .is-stage .bests .best:nth-child(n) { display: flex; flex: 0 0 84%; width: auto; min-width: 0; margin: 0; order: 0; scroll-snap-align: start; }
+  .is-stage .bests .best:nth-child(n) img { flex: none; width: 100%; height: auto; aspect-ratio: 4 / 3; opacity: 1; border: 1px solid rgba(0, 0, 0, .08); border-radius: var(--radius-md); box-shadow: 0 8px 14px -10px rgba(116, 62, 36, .45); }
+  .is-dark .is-stage .bests .best img { border-color: rgba(255, 255, 255, .14); }
+  .is-stage .bests .best b { margin-top: 12px; }
+  .is-stage .bests .best:focus-visible { outline-offset: 3px; }
+}
+@media (min-width: 641px) and (max-width: 960px) { .is-stage .bests .best:nth-child(n) { flex-basis: 56%; } }
+@media print { .is-stage .bests { flex-wrap: wrap; overflow: visible; } }
+
+/* The running words get more air above and below */
+.ticker-rows { padding-block: 19px; }
